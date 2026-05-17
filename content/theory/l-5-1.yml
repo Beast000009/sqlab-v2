@@ -1,0 +1,15 @@
+id: l-5-1
+title: Subquery patterns
+track: SQL Fundamentals
+readTime: 5 min read
+sections:
+  - { type: intro, text: "A subquery is a query inside another query. The right shape depends on where you put it." }
+  - { type: heading, text: "Scalar subquery (returns 1 row, 1 column)" }
+  - { type: code, label: "Above average", content: "SELECT name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);" }
+  - { type: heading, text: "IN subquery (returns 1 column)" }
+  - { type: code, label: "Active customers", content: "SELECT username FROM users\nWHERE id IN (SELECT user_id FROM orders);" }
+  - { type: heading, text: "EXISTS (boolean — often faster than IN)" }
+  - { type: code, label: "Same intent, different shape", content: "SELECT username FROM users u\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);" }
+  - { type: heading, text: "Correlated subquery (references outer row)" }
+  - { type: text, text: "Re-evaluated per outer row. Powerful but can be slow — the planner often rewrites them into joins." }
+  - { type: tip, text: "If a subquery is used twice in a query, refactor it into a CTE (<code>WITH ... AS</code>) for readability and to give the planner a hint." }

@@ -1,0 +1,38 @@
+id: ex-perf-index-explain
+title: Reading an EXPLAIN plan
+difficulty: hard
+topic: Performance
+tables: [employees]
+description: |
+  <p>Run an <code>EXPLAIN</code> on a simple query to confirm the planner is doing a sequential scan (small table — index would be wasteful).</p>
+  <p>Use <code>EXPLAIN (FORMAT JSON)</code> and return the result. The validator confirms <code>QUERY PLAN</code> appears as a column.</p>
+hint: <code>EXPLAIN (FORMAT JSON) SELECT * FROM employees WHERE salary > 80000;</code>
+starterCode: |
+  EXPLAIN (FORMAT JSON) 
+solution: |
+  EXPLAIN (FORMAT JSON) SELECT * FROM employees WHERE salary > 80000;
+successMsg: EXPLAIN returned the plan.
+validate:
+  required_columns: ["QUERY PLAN"]
+
+editorial: |
+  ## Approach
+  `EXPLAIN` prints the planner's chosen execution plan. `(FORMAT JSON)` gives machine-readable output.
+  
+  ```sql
+  EXPLAIN (FORMAT JSON) SELECT * FROM employees WHERE salary > 80000;
+  ```
+  
+  ## Why
+  For a 7-row table, the planner picks a Sequential Scan — building an index would be wasteful. The cost would exceed the savings.
+  
+  ## When to use indexes
+  - Selectivity: an index helps when the filter returns a small fraction (~5% or less) of the table.
+  - Sort: an index can satisfy ORDER BY without an explicit sort step.
+  - Joins: indexes on join columns enable nested-loop joins.
+  
+  ## Read the plan
+  - `Seq Scan`: full table scan.
+  - `Index Scan`: index lookup + heap fetch.
+  - `Index Only Scan`: index alone covers all needed columns (great).
+  - `Bitmap Heap Scan`: bulk lookup via bitmap, then heap fetch.

@@ -1,0 +1,30 @@
+id: ex-string-length
+title: Long product names
+difficulty: easy
+topic: String length
+tables: [products]
+description: |
+  <p>Find products whose <code>name</code> is longer than 10 characters.</p>
+  <p>Return <code>name</code> and its <code>len</code>, sorted by length descending.</p>
+hint: <code>LENGTH(name)</code> or <code>CHAR_LENGTH(name)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, LENGTH(name)::INT AS len
+  FROM products WHERE LENGTH(name) > 10
+  ORDER BY len DESC;
+successMsg: Long names listed.
+validate:
+  row_count_min: 1
+  required_columns: [name, len]
+  descending_numeric: len
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, LENGTH(name)::INT AS len
+  FROM products WHERE LENGTH(name) > 10
+  ORDER BY len DESC;
+  ```
+
+  ## Why
+  `LENGTH` counts characters (not bytes). For bytes use `OCTET_LENGTH`.

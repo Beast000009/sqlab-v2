@@ -1,0 +1,21 @@
+id: l-3-1
+title: Understanding JOINs
+track: SQL Fundamentals
+readTime: 6 min read
+sections:
+  - { type: intro, text: "JOINs are what make relational databases powerful. They combine rows from two or more tables based on a shared column — letting you normalize data without losing the ability to query it together." }
+  - { type: heading, text: "Why JOINs Exist" }
+  - { type: text, text: "Instead of storing department names inside every employee row (wasteful and error-prone), we store them once in a <code>departments</code> table and reference them via a <strong>foreign key</strong> (<code>dept_id</code>). JOINs re-combine them at query time." }
+  - { type: heading, text: "INNER JOIN — only matching rows" }
+  - { type: code, label: "Syntax", content: "SELECT e.name, d.name AS department\nFROM employees e\nINNER JOIN departments d\n  ON e.dept_id = d.id;" }
+  - { type: text, text: "Returns only rows where a match exists in <em>both</em> tables. Employees without a matching department are excluded." }
+  - { type: heading, text: "LEFT JOIN — all left rows + matching right" }
+  - { type: code, label: "Example", content: "SELECT e.name, d.name AS department\nFROM employees e\nLEFT JOIN departments d\n  ON e.dept_id = d.id;\n-- Employees without a dept show: name | NULL" }
+  - { type: heading, text: "JOIN types at a glance" }
+  - { type: func-table, rows: [
+      { func: "INNER JOIN", desc: "Only rows matching on both sides", example: "Most common — filters non-matches" },
+      { func: "LEFT JOIN",  desc: "All left rows + matched right rows", example: "Good for 'find missing' queries" },
+      { func: "RIGHT JOIN", desc: "Matched left rows + all right rows", example: "Rarely used; LEFT JOIN is preferred" },
+      { func: "FULL JOIN",  desc: "All rows from both tables",          example: "Returns everything, NULLs for gaps" },
+    ] }
+  - { type: tip, text: "Always use table aliases (e for employees, d for departments). When joining, qualify every column: e.name, not just name. Ambiguous column names cause errors." }

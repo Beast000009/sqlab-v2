@@ -1,0 +1,25 @@
+id: inj-comment
+title: Comment-based Admin Bypass
+difficulty: easy
+type: login
+target_url: http://localhost:8089/admin-login.php
+target: VulnerableBank — Admin Panel
+objective: Log in as the 'admin' user without knowing their password.
+context: 'Same vulnerable login. SQL comments (--) truncate the query early.'
+template: |
+  SELECT * FROM users
+  WHERE username = '{U}'
+    AND password = '{P}'
+fields:
+  - { key: U, label: Username, placeholder: "Try: admin'--" }
+  - { key: P, label: Password, placeholder: "(leave blank)" }
+detectExpr: "/'\\s*--/.test(vals.U||'')"
+hints:
+  - "SQL supports -- as a single-line comment character."
+  - "Everything after -- is completely ignored by the database engine."
+  - "Inject: admin'-- as the username. The password check becomes a comment."
+solution: { U: "admin'--", P: "" }
+explanation: |
+  The injected <code>'--</code> closes the string and comments out the rest of the query. Executed SQL becomes <code>WHERE username = 'admin'--' AND password = '...'</code> — only the username is checked, granting direct access.
+defense: |
+  Never concatenate user input into SQL strings. Use parameterized queries or an ORM that handles escaping.

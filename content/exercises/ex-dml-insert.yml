@@ -1,0 +1,36 @@
+id: ex-dml-insert
+title: INSERT a new department
+difficulty: easy
+topic: DML
+tables: [departments]
+description: |
+  <p>Insert a new department called <strong>'Operations'</strong> with budget 250000 in 'Boston', then return all departments ordered by id.</p>
+hint: <code>INSERT INTO departments (name, budget, location) VALUES (...)</code>
+starterCode: |
+  INSERT INTO 
+solution: |
+  INSERT INTO departments (id, name, budget, location)
+  SELECT (SELECT COALESCE(MAX(id),0)+1 FROM departments), 'Operations', 250000, 'Boston'
+  WHERE NOT EXISTS (SELECT 1 FROM departments WHERE name='Operations');
+  SELECT id, name, budget, location FROM departments ORDER BY id;
+successMsg: Department inserted.
+validate:
+  row_count_min: 3
+  required_columns: [id, name, budget, location]
+
+editorial: |
+  ## Approach
+  INSERT with a SELECT subquery picks a fresh id; the WHERE NOT EXISTS guards against duplicate inserts.
+  
+  ```sql
+  INSERT INTO departments (id, name, budget, location)
+  SELECT (SELECT COALESCE(MAX(id),0)+1 FROM departments), 'Operations', 250000, 'Boston'
+  WHERE NOT EXISTS (SELECT 1 FROM departments WHERE name='Operations');
+  SELECT id, name, budget, location FROM departments ORDER BY id;
+  ```
+  
+  ## Why
+  The WHERE NOT EXISTS makes the INSERT idempotent — running it twice doesn't create duplicates.
+  
+  ## Cleaner with constraints
+  In production, declare a UNIQUE constraint on `name` and use `ON CONFLICT DO NOTHING` — the database handles the dedupe.

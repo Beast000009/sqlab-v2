@@ -1,0 +1,36 @@
+id: ex-select-all
+title: List All Employees
+difficulty: easy
+topic: SELECT
+tables: [employees]
+description: |
+  <p>The <code>employees</code> table stores staff records at <strong>Acme Corp.</strong></p>
+  <p>Write a SQL query to retrieve <strong>all columns and all rows</strong> from the table.</p>
+  <p class="ex-note">Expected: 7 rows returned.</p>
+hint: Use <code>SELECT *</code> to select every column, and <code>FROM employees</code> to specify the table.
+starterCode: |
+  -- Retrieve every employee
+  SELECT 
+solution: SELECT * FROM employees;
+successMsg: All 7 employees retrieved!
+validate:
+  row_count: 7
+  required_columns: [id, name, dept_id, salary]
+
+editorial: |
+  ## Approach
+  `SELECT *` returns every column. `FROM employees` selects the table. No filter or sort needed.
+  
+  ```sql
+  SELECT * FROM employees;
+  ```
+  
+  ## Why
+  The asterisk is a wildcard for "all columns in declared order". Result row count = total rows in the table.
+  
+  ## Common mistakes
+  - Adding a `WHERE` clause — restricts rows, fails the row_count check.
+  - Selecting columns explicitly but omitting one — fails the required_columns check.
+  
+  ## In production
+  Avoid `SELECT *`. Name columns explicitly so downstream consumers don't break when a column is added or reordered.

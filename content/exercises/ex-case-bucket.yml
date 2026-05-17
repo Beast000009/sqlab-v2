@@ -1,0 +1,34 @@
+id: ex-case-bucket
+title: Salary band buckets
+difficulty: medium
+topic: CASE buckets
+tables: [employees]
+description: |
+  <p>Bucket each employee into a salary band: <code>'high'</code> (≥90000), <code>'mid'</code> (≥75000), or <code>'low'</code>.</p>
+  <p>Return <code>name</code>, <code>salary</code>, <code>band</code>, sorted by salary descending.</p>
+hint: <code>CASE WHEN salary &gt;= 90000 THEN 'high' WHEN ... ELSE 'low' END</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, salary,
+    CASE WHEN salary >= 90000 THEN 'high'
+         WHEN salary >= 75000 THEN 'mid'
+         ELSE 'low' END AS band
+  FROM employees ORDER BY salary DESC;
+successMsg: Banded.
+validate:
+  row_count: 7
+  required_columns: [name, salary, band]
+  descending_numeric: salary
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, salary,
+    CASE WHEN salary >= 90000 THEN 'high'
+         WHEN salary >= 75000 THEN 'mid'
+         ELSE 'low' END AS band
+  FROM employees ORDER BY salary DESC;
+  ```
+
+  ## Why
+  CASE evaluates WHEN clauses top-down — the first match wins. Order them widest first if you want greedy semantics.

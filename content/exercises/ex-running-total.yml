@@ -1,0 +1,36 @@
+id: ex-running-total
+title: Running Order Revenue
+difficulty: hard
+topic: Window Functions (running total)
+tables: [orders]
+description: |
+  <p>For each order (sorted by <code>created_at</code>), output a <strong>running total</strong> of the <code>total</code> column.</p>
+  <p>Columns: <code>id</code>, <code>created_at</code>, <code>total</code>, <code>running_total</code>.</p>
+hint: <code>SUM(total) OVER (ORDER BY created_at)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT id, created_at, total,
+         SUM(total) OVER (ORDER BY created_at) AS running_total
+  FROM orders
+  ORDER BY created_at, id;
+successMsg: Running total built!
+validate:
+  row_count: 5
+  required_columns: [id, created_at, total, running_total]
+
+editorial: |
+  ## Approach
+  `SUM(col) OVER (ORDER BY x)` returns the cumulative sum up to the current row.
+  
+  ```sql
+  SELECT id, created_at, total,
+         SUM(total) OVER (ORDER BY created_at) AS running_total
+  FROM orders ORDER BY created_at, id;
+  ```
+  
+  ## Why
+  The default window frame is `RANGE UNBOUNDED PRECEDING` — all rows from the start up to current. Explicit framing (`ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`) gives moving averages.
+  
+  ## Common mistakes
+  - Ties in `created_at` may roll multiple rows together. Add a tiebreaker: `ORDER BY created_at, id`.

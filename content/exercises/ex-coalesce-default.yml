@@ -1,0 +1,26 @@
+id: ex-coalesce-default
+title: Default manager label
+difficulty: easy
+topic: COALESCE / labels
+tables: [employees]
+description: |
+  <p>Return <code>name</code> and a <code>reports_to</code> column showing the manager's id, or the literal string <code>'TOP'</code> if no manager.</p>
+hint: <code>COALESCE(manager_id::TEXT, 'TOP')</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, COALESCE(manager_id::TEXT, 'TOP') AS reports_to
+  FROM employees ORDER BY id;
+successMsg: Labelled correctly.
+validate:
+  row_count: 7
+  required_columns: [name, reports_to]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, COALESCE(manager_id::TEXT, 'TOP') AS reports_to
+  FROM employees ORDER BY id;
+  ```
+
+  ## Why
+  Casts the int to text first so COALESCE has a consistent return type.

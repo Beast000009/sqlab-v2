@@ -1,0 +1,23 @@
+id: inj-error
+title: Error-based Extraction
+difficulty: medium
+type: search
+target_url: http://localhost:8089/lookup.php
+target: VulnerableShop — Verbose Errors
+objective: Trigger a database error that <strong>leaks the version string</strong> of the underlying Postgres server.
+context: |
+  Application returns full database error messages to the client. Attackers can intentionally cause type-mismatch / cast errors to extract data inside the error string itself.
+template: |
+  SELECT id, name FROM products WHERE id = {ID}
+fields:
+  - { key: ID, label: Product ID, placeholder: "Try a cast that errors with version()..." }
+detectExpr: "/version\\(\\)|cast\\(|::text|::integer|::int/i.test((vals.ID||'').toLowerCase())"
+hints:
+  - "Many DBs leak data inside type-cast error messages."
+  - "Postgres: <code>1 AND 1=CAST((SELECT version()) AS INTEGER)</code> — the CAST will fail with an error containing the version string."
+  - "MySQL equivalent uses extractvalue() with malformed XPath."
+solution: { ID: "1 AND 1=CAST((SELECT version()) AS INTEGER)" }
+explanation: |
+  The attacker forces a CAST from a text value (the DB version) to INTEGER. Postgres throws an error like <code>invalid input syntax for type integer: "PostgreSQL 16.1 on aarch64..."</code> — leaking the version in the error message itself.
+defense: |
+  Never show raw DB error messages to end users. Catch and translate to a generic "Something went wrong" message. Log the full error server-side for engineers.

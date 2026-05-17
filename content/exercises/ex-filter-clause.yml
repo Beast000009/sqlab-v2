@@ -1,0 +1,34 @@
+id: ex-filter-clause
+title: FILTER vs CASE
+difficulty: medium
+topic: Aggregation
+tables: [orders]
+description: |
+  <p>Postgres lets you filter aggregates without CASE expressions using the <code>FILTER (WHERE ...)</code> clause.</p>
+  <p>Return one row with <code>delivered</code> and <code>pending</code> counts using FILTER.</p>
+hint: <code>COUNT(*) FILTER (WHERE status='delivered') AS delivered</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT
+    COUNT(*) FILTER (WHERE status='delivered')::INT AS delivered,
+    COUNT(*) FILTER (WHERE status='pending')::INT   AS pending
+  FROM orders;
+successMsg: FILTER clause mastered!
+validate:
+  row_count: 1
+  required_columns: [delivered, pending]
+
+editorial: |
+  ## Approach
+  `FILTER (WHERE ...)` is a per-aggregate filter — like CASE-inside-SUM but cleaner.
+  
+  ```sql
+  SELECT
+    COUNT(*) FILTER (WHERE status='delivered')::INT AS delivered,
+    COUNT(*) FILTER (WHERE status='pending')::INT   AS pending
+  FROM orders;
+  ```
+  
+  ## Why
+  Postgres-specific (also SQL:2003 standard). Lets you pivot without nesting CASE expressions inside SUM/COUNT.

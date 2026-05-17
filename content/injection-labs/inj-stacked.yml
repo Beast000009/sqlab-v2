@@ -1,0 +1,23 @@
+id: inj-stacked
+title: Stacked Queries — Drop a Table
+difficulty: hard
+type: search
+target_url: http://localhost:8089/comment.php
+target: VulnerableApp — Comment Box
+objective: |
+  Using a stacked-query injection, drop the <code>audit_log</code> table from the database. (Stacked queries let you append a second statement separated by semicolons.)
+context: |
+  The PHP code calls <code>mysqli_multi_query()</code> which permits multiple statements per call. <strong>This is one of the most dangerous misconfigurations.</strong>
+template: |
+  INSERT INTO comments (body) VALUES ('{C}')
+fields:
+  - { key: C, label: Comment, placeholder: "Try: '); DROP TABLE audit_log;--" }
+detectExpr: "/;\\s*(drop|delete|update|insert|create)\\s/i.test(vals.C||'')"
+hints:
+  - "Some DB drivers allow multiple statements per call (mysqli_multi_query, pyscopg2 cursor.execute is OFTEN single-statement)."
+  - "Close the INSERT with '); then add ; DROP TABLE audit_log; -- to comment out the rest."
+solution: { C: "'); DROP TABLE audit_log;--" }
+explanation: |
+  Stacked-query injection lets the attacker append additional SQL statements. Result: the original INSERT runs, then a second DROP TABLE runs in the same connection. Devastating if the app's DB user has DDL privileges.
+defense: |
+  Use a driver / API that <strong>does not</strong> allow multiple statements per call (most modern drivers default to this). Apply least-privilege: app DB user should NEVER have DROP / ALTER / CREATE permission in production.

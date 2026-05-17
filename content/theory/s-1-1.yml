@@ -1,0 +1,20 @@
+id: s-1-1
+title: What is SQL Injection?
+track: SQL Security
+readTime: 5 min read
+sections:
+  - { type: intro, text: "SQL injection (SQLi) is one of the most dangerous and common web vulnerabilities. It lets an attacker interfere with the queries an application makes to its database — potentially reading, modifying, or deleting data they should never access." }
+  - { type: heading, text: "How It Happens" }
+  - { type: text, text: "The vulnerability arises when an application builds SQL by <strong>concatenating user input directly</strong> into the query string — without sanitizing or parameterizing it." }
+  - { type: code, label: "Vulnerable code (Python)", content: "# ❌ DANGEROUS — never do this\nusername = request.form['username']\nquery = \"SELECT * FROM users WHERE username = '\" + username + \"'\"\ncursor.execute(query)" }
+  - { type: text, text: "If a user enters <code>' OR '1'='1</code> as their username, the query becomes:" }
+  - { type: code, label: "Injected query", content: "SELECT * FROM users\nWHERE username = '' OR '1'='1'\n--                   ^^^^^^^^^\n--         Always TRUE → returns all rows!" }
+  - { type: heading, text: "Potential Impact" }
+  - { type: list, items: [
+      "<strong>Authentication bypass</strong> — log in without valid credentials",
+      "<strong>Data extraction</strong> — dump entire databases with UNION attacks",
+      "<strong>Data destruction</strong> — DROP TABLE, DELETE FROM, UPDATE records",
+      "<strong>Privilege escalation</strong> — access admin features",
+      "<strong>Remote code execution</strong> — in some database configurations (xp_cmdshell)",
+    ] }
+  - { type: tip, text: "The labs ahead are purely educational. Understanding how attacks work is essential for writing secure code. Always test only on systems you own or have explicit written permission to test." }

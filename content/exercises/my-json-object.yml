@@ -1,0 +1,28 @@
+id: my-json-object
+title: JSON_OBJECT (MySQL)
+difficulty: medium
+topic: JSON (MySQL)
+tables: [employees]
+dialect: mysql
+description: |
+  <p>Use MySQL's <code>JSON_OBJECT</code> to build one JSON document per row.</p>
+  <p>Return one column <code>profile</code> with keys <code>name</code> and <code>salary</code>, for all 7 employees ordered by id.</p>
+hint: <code>JSON_OBJECT('name', name, 'salary', salary)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT JSON_OBJECT('name', name, 'salary', salary) AS profile
+  FROM employees ORDER BY id;
+successMsg: JSON_OBJECT built.
+validate:
+  row_count: 7
+  required_columns: [profile]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT JSON_OBJECT('name', name, 'salary', salary) AS profile
+  FROM employees ORDER BY id;
+  ```
+
+  ## Why
+  MySQL has native JSON since 5.7. `JSON_OBJECT(k1, v1, k2, v2)` is the equivalent of Postgres `json_build_object`.

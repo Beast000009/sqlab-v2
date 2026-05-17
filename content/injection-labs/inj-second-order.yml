@@ -1,0 +1,28 @@
+id: inj-second-order
+title: Second-Order Injection
+difficulty: hard
+type: login
+target_url: http://localhost:8089/profile.php
+target: VulnerableApp — Profile Settings
+objective: |
+  Inject a payload into the user-profile <code>display_name</code> field. The payload is stored safely (good!) — but the application uses it unsafely <em>later</em> when generating a report. Confirm the stored payload would execute when the report runs.
+context: |
+  Second-order injection happens when input is sanitized on the way in but used as raw SQL on the way out (typically in a different code path, e.g. a daily admin report).
+template: |
+  -- Stored in profile (safe path, parameterized):
+  UPDATE users SET display_name = '{N}' WHERE id = 42
+
+  -- Later in the day, an admin report runs (UNSAFE — uses raw value):
+  SELECT count(*) FROM audit WHERE actor_name = '{N_FROM_DB}'
+fields:
+  - { key: N, label: Display name, placeholder: "Try: x'; DROP TABLE audit;--" }
+detectExpr: "/'\\s*(;|drop|delete|union|--)/i.test(vals.N||'')"
+hints:
+  - "First-order injection is when input attacks the very first query."
+  - "Second-order: store a benign-looking payload now, exploit it when the value is read back and concatenated unsafely later."
+  - "Try a quote+semicolon payload to break out of the later raw concatenation."
+solution: { N: "x'; DROP TABLE audit;--" }
+explanation: |
+  The first endpoint correctly parameterizes the UPDATE — so injection is impossible there. But the <em>admin report</em> SELECT later reads the stored display_name and concatenates it as raw SQL, executing the payload. The fix isn't "validate harder on input" — it's "parameterize <strong>every</strong> SQL build site, not just the front-line one."
+defense: |
+  Parameterize ALL queries — including internal/cron/report queries that read user data back. Treat stored user data with the same suspicion you treat fresh HTTP input.

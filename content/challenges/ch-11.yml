@@ -1,0 +1,41 @@
+id: ch-11
+title: Users Who Ordered Every Product (Set Coverage)
+difficulty: hard
+topic: GROUP BY HAVING
+tables: [users, products, orders]
+solvedBy: 412
+description: |
+  Find users who have ordered <em>at least one of every</em> product currently in stock. Return their <code>username</code>.
+  <p class="ex-note">In our seed data, no user has ordered all 6 products — your query should correctly return 0 rows.</p>
+hint: <code>HAVING COUNT(DISTINCT product_id) = (SELECT COUNT(*) FROM products)</code>.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT u.username
+  FROM users u
+  JOIN orders o ON o.user_id = u.id
+  GROUP BY u.username
+  HAVING COUNT(DISTINCT o.product_id) = (SELECT COUNT(*) FROM products);
+successMsg: Set coverage check complete.
+validate:
+  row_count_min: 0
+  row_count_max: 4
+  required_columns: [username]
+
+editorial: |
+  ## Approach
+  GROUP BY username, HAVING distinct product count = total products.
+  
+  ```sql
+  SELECT u.username
+  FROM users u
+  JOIN orders o ON o.user_id = u.id
+  GROUP BY u.username
+  HAVING COUNT(DISTINCT o.product_id) = (SELECT COUNT(*) FROM products);
+  ```
+  
+  ## Why
+  The "set coverage" pattern — `HAVING COUNT(DISTINCT key) = (subquery COUNT)` means "this group contains every distinct key".
+  
+  ## Edge case
+  Returns 0 rows when no user has bought all products (the seed data's case).

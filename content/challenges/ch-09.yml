@@ -1,0 +1,35 @@
+id: ch-9
+title: Products Never Ordered
+difficulty: medium
+topic: LEFT JOIN
+tables: [products, orders]
+solvedBy: 3412
+description: |
+  Find products that have never appeared in any order. Return product <code>name</code> and <code>price</code>.
+hint: LEFT JOIN products with orders, filter where order is NULL.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT p.name, p.price
+  FROM products p
+  LEFT JOIN orders o ON o.product_id = p.id
+  WHERE o.id IS NULL
+  ORDER BY p.name;
+successMsg: Unused products surfaced.
+validate:
+  required_columns: [name, price]
+
+editorial: |
+  ## Approach
+  LEFT JOIN + IS NULL anti-join.
+  
+  ```sql
+  SELECT p.name, p.price
+  FROM products p
+  LEFT JOIN orders o ON o.product_id = p.id
+  WHERE o.id IS NULL
+  ORDER BY p.name;
+  ```
+  
+  ## Why
+  "Find rows in A with no match in B" → LEFT JOIN A to B, filter where B's key is NULL.

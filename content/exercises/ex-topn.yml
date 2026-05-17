@@ -1,0 +1,48 @@
+id: ex-topn
+title: Top Earner Per Department
+difficulty: hard
+topic: Window Functions
+tables: [employees, departments]
+description: |
+  <p>Return only the <strong>highest-paid employee per department</strong> (no ties for now — assume unique salaries).</p>
+  <p>Columns: <code>department</code>, <code>name</code>, <code>salary</code>.</p>
+hint: |
+  Use <code>ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC)</code> in a CTE, then filter to row_number = 1.
+starterCode: |
+  WITH ranked AS (
+    
+  )
+  SELECT department, name, salary FROM ranked WHERE rn = 1;
+solution: |
+  WITH ranked AS (
+    SELECT
+      d.name AS department,
+      e.name,
+      e.salary,
+      ROW_NUMBER() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rn
+    FROM employees e
+    JOIN departments d ON e.dept_id = d.id
+  )
+  SELECT department, name, salary FROM ranked WHERE rn = 1
+  ORDER BY department;
+successMsg: Top earner per dept identified!
+validate:
+  row_count: 3
+  required_columns: [department, name, salary]
+
+editorial: |
+  ## Approach
+  Window functions can't appear in WHERE — wrap in a CTE, then filter on the rank.
+  
+  ```sql
+  WITH ranked AS (
+    SELECT d.name AS department, e.name, e.salary,
+      ROW_NUMBER() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rn
+    FROM employees e JOIN departments d ON e.dept_id = d.id
+  )
+  SELECT department, name, salary FROM ranked WHERE rn = 1
+  ORDER BY department;
+  ```
+  
+  ## Why
+  ROW_NUMBER guarantees one row per group even when salaries tie — pick one arbitrarily. For "top N including ties", use RANK.

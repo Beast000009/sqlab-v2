@@ -1,0 +1,33 @@
+id: ex-orderby
+title: Sort by Salary
+difficulty: easy
+topic: ORDER BY
+tables: [employees]
+description: |
+  <p>HR needs a salary report, highest-paid employees first.</p>
+  <p>Retrieve <code>name</code> and <code>salary</code>, sorted by salary <strong>descending</strong>.</p>
+hint: Use <code>ORDER BY salary DESC</code> at the end of your query.
+starterCode: |
+  SELECT name, salary FROM employees
+solution: SELECT name, salary FROM employees ORDER BY salary DESC;
+successMsg: Sorted correctly — highest salary first!
+validate:
+  row_count: 7
+  required_columns: [name, salary]
+  descending_numeric: salary
+
+editorial: |
+  ## Approach
+  `ORDER BY salary DESC` sorts high → low. Add `, name ASC` to break ties deterministically.
+  
+  ```sql
+  SELECT name, salary FROM employees ORDER BY salary DESC;
+  ```
+  
+  ## Why
+  Without `ORDER BY`, row order is undefined — the planner is free to return rows in any sequence. Tests that rely on order will be flaky.
+  
+  ## Common mistakes
+  - Forgetting `DESC` — default is `ASC`.
+  - Sorting on an aliased column not in the SELECT list — fine in Postgres, errors in MySQL with `ONLY_FULL_GROUP_BY`.
+  - NULL position: Postgres sorts NULLs *last* for ASC by default. Use `NULLS FIRST` / `NULLS LAST` to override.

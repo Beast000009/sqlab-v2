@@ -1,0 +1,30 @@
+id: ex-not-in
+title: Employees NOT in finance
+difficulty: easy
+topic: NOT IN
+tables: [employees, departments]
+description: |
+  <p>List employees whose department is NOT 'Finance'. Return <code>name</code> and <code>department</code> (dept name).</p>
+hint: <code>WHERE d.name NOT IN ('Finance')</code> or <code>d.name != 'Finance'</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT e.name, d.name AS department
+  FROM employees e JOIN departments d ON e.dept_id = d.id
+  WHERE d.name NOT IN ('Finance')
+  ORDER BY e.name;
+successMsg: NOT IN filter applied.
+validate:
+  row_count: 5
+  required_columns: [name, department]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT e.name, d.name AS department
+  FROM employees e JOIN departments d ON e.dept_id = d.id
+  WHERE d.name NOT IN ('Finance')
+  ORDER BY e.name;
+  ```
+
+  ## Why
+  `NOT IN (subquery)` returns NULL if the subquery contains any NULL value. Prefer `NOT EXISTS` for nullable columns.

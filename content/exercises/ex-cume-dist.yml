@@ -1,0 +1,28 @@
+id: ex-cume-dist
+title: Salary percentile rank
+difficulty: hard
+topic: CUME_DIST
+tables: [employees]
+description: |
+  <p>For each employee, compute their salary's <strong>percentile rank</strong> (0 to 1) across all employees using <code>CUME_DIST()</code>.</p>
+  <p>Return <code>name</code>, <code>salary</code>, <code>pct</code> (rounded to 2 decimals), sorted by salary ascending.</p>
+hint: <code>CUME_DIST() OVER (ORDER BY salary)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, salary, ROUND(CUME_DIST() OVER (ORDER BY salary)::NUMERIC, 2) AS pct
+  FROM employees ORDER BY salary;
+successMsg: Percentile computed.
+validate:
+  row_count: 7
+  required_columns: [name, salary, pct]
+  ascending_numeric: salary
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, salary, ROUND(CUME_DIST() OVER (ORDER BY salary)::NUMERIC, 2) AS pct
+  FROM employees ORDER BY salary;
+  ```
+
+  ## Why
+  CUME_DIST returns (rows ≤ current) / total_rows. Top row always = 1.0.

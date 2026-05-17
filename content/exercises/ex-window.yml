@@ -1,0 +1,55 @@
+id: ex-window
+title: Rank by Department Salary
+difficulty: hard
+topic: Window Functions
+tables: [employees, departments]
+description: |
+  <p>Use a <strong>window function</strong> to rank employees by salary within each department.</p>
+  <p>Return: <code>name</code>, <code>department</code> (dept name), <code>salary</code>, and <code>dept_rank</code> (rank within dept — highest salary = rank 1).</p>
+  <p>Use <code>RANK()</code> with <code>PARTITION BY</code> and <code>ORDER BY salary DESC</code>.</p>
+hint: |
+  <code>RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS dept_rank</code>
+starterCode: |
+  SELECT
+    e.name,
+    d.name AS department,
+    e.salary,
+    RANK() OVER (
+      PARTITION BY e.dept_id
+      ORDER BY e.salary DESC
+    ) AS dept_rank
+  FROM employees e
+  JOIN departments d ON e.dept_id = d.id
+  ORDER BY d.name, dept_rank;
+solution: |
+  SELECT
+    e.name,
+    d.name AS department,
+    e.salary,
+    RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC)::INT AS dept_rank
+  FROM employees e
+  JOIN departments d ON e.dept_id = d.id
+  ORDER BY d.name, dept_rank;
+successMsg: Window function mastered! Employees ranked within their departments.
+validate:
+  row_count: 7
+  required_columns: [name, department, salary, dept_rank]
+
+editorial: |
+  ## Approach
+  `RANK() OVER (PARTITION BY dept ORDER BY salary DESC)` resets per dept, ties get the same rank.
+  
+  ```sql
+  SELECT e.name, d.name AS department, e.salary,
+    RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC)::INT AS dept_rank
+  FROM employees e JOIN departments d ON e.dept_id = d.id
+  ORDER BY d.name, dept_rank;
+  ```
+  
+  ## Why
+  Unlike GROUP BY, window functions **don't collapse rows** — every input row gets a computed column.
+  
+  ## Ranking variants
+  - `ROW_NUMBER()`: 1, 2, 3, 4, 5 (no ties).
+  - `RANK()`: 1, 2, 2, 4, 5 (gaps after ties).
+  - `DENSE_RANK()`: 1, 2, 2, 3, 4 (no gaps).

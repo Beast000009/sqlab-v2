@@ -1,0 +1,23 @@
+id: inj-blind
+title: Blind Boolean Injection
+difficulty: medium
+type: search
+target_url: http://localhost:8089/product.php
+target: VulnerableApp — Product Checker
+objective: "Confirm the users table exists and contains an 'admin' user — using only TRUE/FALSE responses."
+context: 'The endpoint only returns "Found" or "Not found". No data is visible in the response.'
+template: |
+  SELECT * FROM products WHERE id = {ID}
+fields:
+  - { key: ID, label: Product ID, placeholder: "Try: 1 AND 1=1" }
+detectExpr: "/and\\s+1\\s*=\\s*1|or\\s+1\\s*=\\s*1|and\\s+'1'\\s*=\\s*'1'|(select|from|where)\\s/i.test((vals.ID||'').toLowerCase())"
+hints:
+  - 'The page shows only "Found" or "Not found" — there is no direct data output.'
+  - "Boolean conditions appended with AND can silently test truths about the database."
+  - "Try: 1 AND 1=1 (should say Found). Then: 1 AND 1=2 (should say Not found)."
+  - "Advanced: 1 AND (SELECT COUNT(*) FROM users) > 0 — is TRUE if the users table exists."
+solution: { ID: "1 AND (SELECT COUNT(*) FROM users) > 0" }
+explanation: |
+  Blind injection exploits a binary response to extract information one bit at a time. By crafting boolean conditions, attackers can verify the existence of tables, enumerate column names, and even extract data character-by-character — all without seeing any actual values in the response.
+defense: |
+  Parameterize all inputs. Also: return identical responses regardless of why a query fails — don't leak success/failure through different error messages or response times.

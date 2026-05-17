@@ -1,0 +1,27 @@
+id: ex-corr
+title: Salary ↔ tenure correlation
+difficulty: hard
+topic: Statistical aggregate
+tables: [employees]
+description: |
+  <p>Compute the Pearson correlation between salary and days-since-hire across employees.</p>
+  <p>Return one row, column <code>corr_coef</code> (rounded to 3 decimals).</p>
+hint: <code>CORR(salary, EXTRACT(EPOCH FROM (CURRENT_DATE - hire_date)))</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT ROUND(CORR(salary, EXTRACT(EPOCH FROM (CURRENT_DATE - hire_date)))::NUMERIC, 3) AS corr_coef
+  FROM employees;
+successMsg: Correlation computed.
+validate:
+  row_count: 1
+  required_columns: [corr_coef]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT ROUND(CORR(salary, EXTRACT(EPOCH FROM (CURRENT_DATE - hire_date)))::NUMERIC, 3) AS corr_coef
+  FROM employees;
+  ```
+
+  ## Why
+  Postgres includes built-in statistical aggregates: CORR, COVAR_POP/SAMP, REGR_*, STDDEV. Saves you from pulling raw data into Python.

@@ -1,0 +1,29 @@
+id: ex-generate-series
+title: Generate a calendar
+difficulty: hard
+topic: generate_series
+tables: []
+description: |
+  <p>Generate one row per day from <code>'2024-01-01'</code> to <code>'2024-01-07'</code> inclusive.</p>
+  <p>Column: <code>day</code> (date).</p>
+hint: <code>generate_series('2024-01-01'::date, '2024-01-07'::date, '1 day'::interval)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT day::DATE AS day
+  FROM generate_series('2024-01-01'::date, '2024-01-07'::date, '1 day'::interval) AS day
+  ORDER BY day;
+successMsg: Calendar generated.
+validate:
+  row_count: 7
+  required_columns: [day]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT day::DATE AS day
+  FROM generate_series('2024-01-01'::date, '2024-01-07'::date, '1 day'::interval) AS day
+  ORDER BY day;
+  ```
+
+  ## Why
+  `generate_series` is a set-returning function — produces a synthetic table on the fly. Indispensable for filling gaps in time-series reports.

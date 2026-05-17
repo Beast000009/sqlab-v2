@@ -1,0 +1,38 @@
+id: my-on-duplicate
+title: INSERT ... ON DUPLICATE KEY UPDATE (MySQL)
+difficulty: hard
+topic: Upsert (MySQL)
+tables: [departments]
+dialect: mysql
+description: |
+  <p>MySQL has <code>INSERT ... ON DUPLICATE KEY UPDATE</code> as the upsert primitive (Postgres uses <code>INSERT ... ON CONFLICT</code>).</p>
+  <p>Upsert into <code>departments</code> (id=2) with a new budget of 222222 — if the row exists, update the budget; if not, insert it.</p>
+  <p>Then SELECT id, name, budget for id=2.</p>
+hint: |
+  <code>INSERT INTO departments (id, name, budget, location) VALUES (2,'Marketing',222222,'Los Angeles') ON DUPLICATE KEY UPDATE budget=VALUES(budget);</code>
+starterCode: |
+  INSERT INTO departments (id, name, budget, location)
+  VALUES (2, 'Marketing', 222222, 'Los Angeles')
+  ON DUPLICATE KEY UPDATE 
+solution: |
+  INSERT INTO departments (id, name, budget, location)
+  VALUES (2, 'Marketing', 222222, 'Los Angeles')
+  ON DUPLICATE KEY UPDATE budget = VALUES(budget);
+  SELECT id, name, budget FROM departments WHERE id = 2;
+successMsg: Upsert performed.
+validate:
+  row_count: 1
+  required_columns: [id, name, budget]
+editorial: |
+  ## Approach
+  ```sql
+  INSERT INTO departments (id, name, budget, location)
+  VALUES (2, 'Marketing', 222222, 'Los Angeles')
+  ON DUPLICATE KEY UPDATE budget = VALUES(budget);
+  SELECT id, name, budget FROM departments WHERE id = 2;
+  ```
+
+  ## Why
+  MySQL's `ON DUPLICATE KEY UPDATE` runs when an INSERT would violate a PRIMARY/UNIQUE constraint. `VALUES(col)` refers to the value the INSERT tried to write.
+
+  Postgres equivalent: `INSERT ... ON CONFLICT (id) DO UPDATE SET budget = EXCLUDED.budget`.

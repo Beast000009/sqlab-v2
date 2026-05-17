@@ -1,0 +1,37 @@
+id: ex-groupby-multi
+title: Order Volume by Status × User
+difficulty: medium
+topic: GROUP BY
+tables: [orders]
+description: |
+  <p>For the <code>orders</code> table, count the number of orders per <code>(user_id, status)</code> pair.</p>
+  <p>Return <code>user_id</code>, <code>status</code>, and <code>order_count</code>. Order by user_id, then status.</p>
+hint: <code>GROUP BY user_id, status</code> — two columns in the GROUP BY clause.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT user_id, status, COUNT(*)::INT AS order_count
+  FROM orders
+  GROUP BY user_id, status
+  ORDER BY user_id, status;
+successMsg: Multi-column GROUP BY mastered!
+validate:
+  row_count_min: 4
+  required_columns: [user_id, status, order_count]
+
+editorial: |
+  ## Approach
+  GROUP BY *two* columns yields one row per (user_id, status) pair.
+  
+  ```sql
+  SELECT user_id, status, COUNT(*)::INT AS order_count
+  FROM orders
+  GROUP BY user_id, status
+  ORDER BY user_id, status;
+  ```
+  
+  ## Why
+  Same as single-column GROUP BY: every output row corresponds to a unique combination of grouping keys.
+  
+  ## Common mistakes
+  - Mixing aggregated and non-aggregated columns — every non-aggregate column needs to be in GROUP BY.

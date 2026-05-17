@@ -1,0 +1,43 @@
+id: ex-aggregates
+title: Salary Stats
+difficulty: easy
+topic: Aggregates
+tables: [employees]
+description: |
+  <p>Compute company-wide salary statistics in a single row.</p>
+  <p>Return <code>total_employees</code> (count), <code>avg_salary</code> (rounded to 2 decimals), <code>max_salary</code>, and <code>min_salary</code>.</p>
+hint: |
+  Use <code>COUNT(*)</code>, <code>ROUND(AVG(salary), 2)</code>, <code>MAX(salary)</code>, and <code>MIN(salary)</code> in one SELECT.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT
+    COUNT(*)::INT AS total_employees,
+    ROUND(AVG(salary), 2) AS avg_salary,
+    MAX(salary) AS max_salary,
+    MIN(salary) AS min_salary
+  FROM employees;
+successMsg: Salary stats computed!
+validate:
+  row_count: 1
+  required_columns: [total_employees, avg_salary, max_salary, min_salary]
+
+editorial: |
+  ## Approach
+  Stack multiple aggregates in one SELECT, alias each.
+  
+  ```sql
+  SELECT
+    COUNT(*)::INT AS total_employees,
+    ROUND(AVG(salary), 2) AS avg_salary,
+    MAX(salary) AS max_salary,
+    MIN(salary) AS min_salary
+  FROM employees;
+  ```
+  
+  ## Why
+  Aggregates collapse the result to one row (unless GROUP BY is present). `COUNT(*)` counts rows; `COUNT(col)` counts non-NULL values in `col`.
+  
+  ## Common mistakes
+  - `COUNT(*)` returns `bigint` in Postgres → `::INT` cast keeps the JSON serializer happy.
+  - Averaging nullable columns: the denominator is non-NULL count, not row count.

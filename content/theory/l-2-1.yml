@@ -1,0 +1,18 @@
+id: l-2-1
+title: Aggregate Functions
+track: SQL Fundamentals
+readTime: 5 min read
+sections:
+  - { type: intro, text: "Aggregate functions perform calculations across multiple rows and return a single summary value. They are the foundation of SQL analytics and reporting." }
+  - { type: heading, text: "The Five Core Aggregates" }
+  - { type: func-table, rows: [
+      { func: "COUNT(*)", desc: "Number of rows", example: "COUNT(*) → 7" },
+      { func: "SUM(col)", desc: "Total sum of values", example: "SUM(salary) → 595000" },
+      { func: "AVG(col)", desc: "Arithmetic mean", example: "AVG(salary) → 85000" },
+      { func: "MAX(col)", desc: "Highest value", example: "MAX(salary) → 105000" },
+      { func: "MIN(col)", desc: "Lowest value", example: "MIN(salary) → 65000" },
+    ] }
+  - { type: code, label: "Multiple aggregates in one query", content: "SELECT\n  COUNT(*)               AS total_employees,\n  ROUND(AVG(salary), 2)  AS avg_salary,\n  MAX(salary)            AS top_salary,\n  MIN(salary)            AS lowest_salary\nFROM employees;" }
+  - { type: heading, text: "COUNT(*) vs COUNT(column)" }
+  - { type: text, text: "<code>COUNT(*)</code> counts all rows including NULLs. <code>COUNT(column)</code> only counts non-NULL values in that specific column." }
+  - { type: tip, text: "Aggregate functions silently ignore NULL values (except COUNT(*)). Be careful when averaging nullable columns — the denominator is the non-NULL count, which can skew results." }

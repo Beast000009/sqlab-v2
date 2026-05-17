@@ -1,0 +1,41 @@
+id: ex-multi-join
+title: Order Report — User × Product
+difficulty: medium
+topic: Multi-table JOIN
+tables: [users, products, orders]
+description: |
+  <p>Build an order report joining 3 tables.</p>
+  <p>Return <code>username</code>, <code>product</code> (product name), <code>quantity</code>, <code>total</code>, ordered by <code>total</code> descending.</p>
+hint: Chain two INNER JOINs — one to <code>users</code>, one to <code>products</code>.
+starterCode: |
+  SELECT u.username, p.name AS product, o.quantity, o.total
+  FROM orders o
+solution: |
+  SELECT u.username, p.name AS product, o.quantity, o.total
+  FROM orders o
+  JOIN users u    ON o.user_id    = u.id
+  JOIN products p ON o.product_id = p.id
+  ORDER BY o.total DESC;
+successMsg: 3-table JOIN complete!
+validate:
+  row_count: 5
+  required_columns: [username, product, quantity, total]
+  descending_numeric: total
+
+editorial: |
+  ## Approach
+  Chain JOINs. Each subsequent JOIN can reference any table already in scope.
+  
+  ```sql
+  SELECT u.username, p.name AS product, o.quantity, o.total
+  FROM orders o
+  JOIN users u    ON o.user_id    = u.id
+  JOIN products p ON o.product_id = p.id
+  ORDER BY o.total DESC;
+  ```
+  
+  ## Why
+  Postgres' planner reorders joins based on statistics — write the joins in the logical reading order; let the planner pick execution order.
+  
+  ## Common mistakes
+  - N+1 in application code: doing one query per order to fetch user + product. Always pull related data in one JOIN.

@@ -1,0 +1,45 @@
+id: ex-cte-employee-tree
+title: Direct + Indirect Reports
+difficulty: hard
+topic: Recursive CTE
+tables: [employees]
+description: |
+  <p>For each top-level manager (manager_id IS NULL), count their <strong>direct + indirect</strong> reports.</p>
+  <p>Columns: <code>manager</code>, <code>report_count</code>.</p>
+hint: |
+  Recursive CTE: anchor on top-level employees, recursively join their direct reports, then GROUP BY the root.
+starterCode: |
+  WITH RECURSIVE tree AS (
+    
+  )
+  SELECT manager, COUNT(*)::INT AS report_count FROM tree GROUP BY manager ORDER BY manager;
+solution: |
+  WITH RECURSIVE tree AS (
+    SELECT id, name AS manager, id AS sub FROM employees WHERE manager_id IS NULL
+    UNION ALL
+    SELECT t.id, t.manager, e.id FROM employees e JOIN tree t ON e.manager_id = t.sub
+  )
+  SELECT manager, COUNT(*)::INT AS report_count FROM tree GROUP BY manager ORDER BY manager;
+successMsg: Recursive report counts.
+validate:
+  row_count_min: 1
+  required_columns: [manager, report_count]
+
+editorial: |
+  ## Approach
+  Recursive CTE: anchor on each top-level employee, walk down through their reports.
+  
+  ```sql
+  WITH RECURSIVE tree AS (
+    SELECT id, name AS manager, id AS sub FROM employees WHERE manager_id IS NULL
+    UNION ALL
+    SELECT t.id, t.manager, e.id FROM employees e JOIN tree t ON e.manager_id = t.sub
+  )
+  SELECT manager, COUNT(*)::INT AS report_count FROM tree GROUP BY manager ORDER BY manager;
+  ```
+  
+  ## Why
+  Each top-level employee starts their own "tree" anchored at themselves. The recursive part follows manager_id chains downward. GROUP BY collapses to per-root counts.
+  
+  ## Pitfall
+  Counts include the manager themselves (since they're in their own tree). Adjust with `WHERE sub != id` if you only want subordinates.

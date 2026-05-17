@@ -1,0 +1,21 @@
+# Dev overlay: hot-reload web static files and API source.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  web:
+    # Re-mount the static folder as a live volume so JSX edits show up on refresh.
+    volumes:
+      - ./apps/web/static:/usr/share/nginx/html:ro
+
+  api:
+    # Mount source for tsx watch hot-reload.
+    # Requires building/running the dev target — quick hack: bind-mount and use `tsx`.
+    image: node:20-alpine
+    working_dir: /app
+    command: ["sh", "-c", "npm install --silent && npx tsx watch src/server.ts"]
+    volumes:
+      - ./apps/api/package.json:/app/package.json:ro
+      - ./apps/api/tsconfig.json:/app/tsconfig.json:ro
+      - ./apps/api/src:/app/src
+      - ./content:/content:ro
+      - sqlab-data:/data

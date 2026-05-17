@@ -1,0 +1,38 @@
+id: ex-union
+title: Combine Customers and Staff
+difficulty: medium
+topic: UNION
+tables: [users, employees]
+description: |
+  <p>Build a unified contact list combining <strong>customer usernames</strong> and <strong>employee names</strong>.</p>
+  <p>Return one column <code>contact</code> with a second column <code>kind</code> ('customer' or 'employee'). Order by <code>kind</code>, then <code>contact</code>.</p>
+hint: <code>SELECT ... 'employee' AS kind FROM employees UNION ALL SELECT ... 'customer' AS kind FROM users</code>.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name AS contact, 'employee' AS kind FROM employees
+  UNION ALL
+  SELECT username AS contact, 'customer' AS kind FROM users
+  ORDER BY kind, contact;
+successMsg: UNION ALL combined both sources!
+validate:
+  row_count_min: 10
+  required_columns: [contact, kind]
+
+editorial: |
+  ## Approach
+  `UNION ALL` stacks result sets. Same column count, compatible types.
+  
+  ```sql
+  SELECT name AS contact, 'employee' AS kind FROM employees
+  UNION ALL
+  SELECT username AS contact, 'customer' AS kind FROM users
+  ORDER BY kind, contact;
+  ```
+  
+  ## Why
+  `UNION` (no ALL) dedupes — costs an extra sort. `UNION ALL` doesn't. **Always prefer UNION ALL** unless you actually need dedupe.
+  
+  ## Common mistakes
+  - Column count mismatch → error.
+  - Type mismatch (text vs int) → Postgres tries to coerce; fails if it can't.

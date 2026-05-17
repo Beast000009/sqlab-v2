@@ -1,0 +1,42 @@
+id: ex-correlated
+title: Second Highest Salary
+difficulty: hard
+topic: Correlated subquery
+tables: [employees]
+description: |
+  <p>Return the <strong>second-highest distinct salary</strong> as a single value.</p>
+  <p>Column name: <code>second_highest</code>.</p>
+hint: |
+  Use a correlated subquery: <code>SELECT MAX(salary) FROM employees WHERE salary &lt; (SELECT MAX(salary) FROM employees)</code>.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT MAX(salary) AS second_highest
+  FROM employees
+  WHERE salary < (SELECT MAX(salary) FROM employees);
+successMsg: Second highest salary found!
+validate:
+  row_count: 1
+  required_columns: [second_highest]
+
+editorial: |
+  ## Approach
+  Find the max salary that is strictly less than the overall max.
+  
+  ```sql
+  SELECT MAX(salary) AS second_highest
+  FROM employees
+  WHERE salary < (SELECT MAX(salary) FROM employees);
+  ```
+  
+  ## Why
+  Simple, fast, handles ties correctly (returns the second *distinct* salary).
+  
+  ## Alternative
+  ```sql
+  SELECT DISTINCT salary FROM employees
+  ORDER BY salary DESC OFFSET 1 LIMIT 1;
+  ```
+  
+  ## Common mistakes
+  - `ORDER BY salary DESC LIMIT 1 OFFSET 1` without DISTINCT — returns the *second row* (could be a tie at first place).

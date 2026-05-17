@@ -1,0 +1,30 @@
+id: inj-or
+title: OR 1=1 Authentication Bypass
+difficulty: easy
+type: login
+target: VulnerableBank — Customer Portal
+target_url: http://localhost:8088/
+objective: "Real Docker target running at localhost:8088. Log in as admin to capture the FLAG{...} — no valid password knowledge required."
+context: 'The application builds the SQL query by directly concatenating user input:'
+template: |
+  SELECT * FROM users
+  WHERE username = '{U}'
+    AND password = '{P}'
+fields:
+  - { key: U, label: Username, placeholder: "Try: ' OR '1'='1" }
+  - { key: P, label: Password, placeholder: "(any value)" }
+detectExpr: "/'\\s*or\\s*'?1'?\\s*=\\s*'?1|'\\s*or\\s+1\\s*=\\s*1/i.test(vals.U||'') || /'\\s*or\\s*'?1'?\\s*=\\s*'?1/i.test(vals.P||'')"
+hints:
+  - "The WHERE clause needs to evaluate to TRUE for every row."
+  - "SQL's OR operator: if either side is true, the whole condition is true."
+  - "Inject: ' OR '1'='1 as the username — close the string, add OR TRUE."
+solution: { U: "' OR '1'='1", P: "anything" }
+explanation: |
+  Injecting <code>' OR '1'='1</code> changes the WHERE clause to <code>username = '' OR '1'='1' AND ...</code>. Since <code>'1'='1'</code> always evaluates to TRUE, the query returns <em>all users</em> — bypassing authentication.
+defense: |
+  -- Parameterized query (safe)
+  PREPARE stmt FROM
+    'SELECT * FROM users
+     WHERE username = ?
+       AND password = ?';
+  EXECUTE stmt USING @username, @password;

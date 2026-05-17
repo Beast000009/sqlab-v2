@@ -1,0 +1,42 @@
+id: ex-left-join
+title: Orphan Departments (LEFT JOIN)
+difficulty: medium
+topic: LEFT JOIN
+tables: [departments, employees]
+description: |
+  <p>Find departments that have <strong>no employees assigned</strong>.</p>
+  <p>Return only the <code>department</code> name.</p>
+  <p class="ex-note">Hint: Acme Corp currently has none — but write a query that would surface them if they appeared.</p>
+hint: |
+  <code>departments LEFT JOIN employees</code>, then <code>WHERE e.id IS NULL</code> to keep rows with no match.
+starterCode: |
+  SELECT d.name AS department
+  FROM departments d
+solution: |
+  SELECT d.name AS department
+  FROM departments d
+  LEFT JOIN employees e ON e.dept_id = d.id
+  WHERE e.id IS NULL
+  ORDER BY d.name;
+successMsg: LEFT JOIN pattern mastered!
+validate:
+  row_count_min: 0
+  row_count_max: 3
+  required_columns: [department]
+
+editorial: |
+  ## Approach
+  LEFT JOIN keeps all rows from the left table, NULL-filling unmatched right rows. Filter `WHERE right.pk IS NULL` to find "left rows with no match."
+  
+  ```sql
+  SELECT d.name AS department
+  FROM departments d
+  LEFT JOIN employees e ON e.dept_id = d.id
+  WHERE e.id IS NULL;
+  ```
+  
+  ## Why
+  The "anti-join" pattern. Postgres has dedicated `EXCEPT` and `NOT EXISTS` syntax that often optimizes better — measure both.
+  
+  ## Common mistakes
+  - Putting the right-side filter in WHERE instead of ON: `LEFT JOIN ... WHERE e.salary > 50000` filters out unmatched (NULL salary) rows, turning the LEFT into an INNER.

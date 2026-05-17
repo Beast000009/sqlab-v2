@@ -1,0 +1,52 @@
+id: ex-recursive-cte
+title: Org Chart (Recursive CTE)
+difficulty: hard
+topic: Recursive CTE
+tables: [employees]
+description: |
+  <p>Walk the management hierarchy. For each employee, return their <code>name</code> and their <code>level</code> in the org tree (top-level managers = 1).</p>
+  <p>Use a <strong>recursive CTE</strong> starting from employees with <code>manager_id IS NULL</code>.</p>
+hint: |
+  <pre>WITH RECURSIVE org AS (
+    SELECT id, name, 1 AS level FROM employees WHERE manager_id IS NULL
+    UNION ALL
+    SELECT e.id, e.name, o.level+1 FROM employees e JOIN org o ON e.manager_id = o.id
+  )
+  SELECT name, level FROM org ORDER BY level, name;</pre>
+starterCode: |
+  WITH RECURSIVE org AS (
+    
+  )
+  SELECT name, level FROM org ORDER BY level, name;
+solution: |
+  WITH RECURSIVE org AS (
+    SELECT id, name, 1 AS level FROM employees WHERE manager_id IS NULL
+    UNION ALL
+    SELECT e.id, e.name, o.level + 1 FROM employees e JOIN org o ON e.manager_id = o.id
+  )
+  SELECT name, level FROM org ORDER BY level, name;
+successMsg: Recursive CTE — org chart walked!
+validate:
+  row_count: 7
+  required_columns: [name, level]
+
+editorial: |
+  ## Approach
+  Anchor on top-level employees, then recursively add their direct reports.
+  
+  ```sql
+  WITH RECURSIVE org AS (
+    SELECT id, name, 1 AS level FROM employees WHERE manager_id IS NULL
+    UNION ALL
+    SELECT e.id, e.name, o.level + 1 FROM employees e JOIN org o ON e.manager_id = o.id
+  )
+  SELECT name, level FROM org ORDER BY level, name;
+  ```
+  
+  ## Why
+  The anchor (`SELECT ... WHERE manager_id IS NULL`) seeds the result. The recursive part (`UNION ALL SELECT ... JOIN org`) keeps growing until no new rows appear.
+  
+  ## Common mistakes
+  - Forgetting `RECURSIVE` keyword → error.
+  - Using `UNION` instead of `UNION ALL` → dedupes each step, can hide bugs and slows things down.
+  - Infinite recursion if your data has cycles — guard with `WHERE NOT visited` or `LIMIT depth`.

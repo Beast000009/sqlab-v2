@@ -1,0 +1,29 @@
+id: ex-not-exists
+title: Customers with no orders
+difficulty: medium
+topic: NOT EXISTS
+tables: [users, orders]
+description: |
+  <p>Find users who have <strong>never placed an order</strong>. Return <code>username</code>.</p>
+hint: <code>WHERE NOT EXISTS (SELECT 1 FROM orders WHERE user_id = u.id)</code>
+starterCode: |
+  SELECT u.username FROM users u
+  WHERE 
+solution: |
+  SELECT u.username FROM users u
+  WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)
+  ORDER BY u.username;
+successMsg: Inactive users found.
+validate:
+  row_count_min: 1
+  required_columns: [username]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT u.username FROM users u
+  WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)
+  ORDER BY u.username;
+  ```
+
+  ## Why
+  `NOT EXISTS` is the safe alternative to `NOT IN` — handles NULLs correctly. Often the planner translates both to a hash anti-join.

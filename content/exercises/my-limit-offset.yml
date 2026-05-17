@@ -1,0 +1,34 @@
+id: my-limit-offset
+title: LIMIT n,m (MySQL syntax)
+difficulty: easy
+topic: LIMIT (MySQL)
+tables: [employees]
+dialect: mysql
+description: |
+  <p>MySQL supports the two-argument form <code>LIMIT offset, count</code> in addition to the standard <code>LIMIT count OFFSET offset</code>.</p>
+  <p>Skip the top earner and return the next 3 highest-paid employees. Use the MySQL-specific <code>LIMIT 1, 3</code>.</p>
+  <p>Return <code>name</code>, <code>salary</code> sorted by salary descending.</p>
+hint: <code>ORDER BY salary DESC LIMIT 1, 3</code>
+starterCode: |
+  SELECT name, salary FROM employees
+  ORDER BY salary DESC
+  LIMIT 
+solution: |
+  SELECT name, salary FROM employees
+  ORDER BY salary DESC
+  LIMIT 1, 3;
+successMsg: MySQL LIMIT offset,count mastered.
+validate:
+  row_count: 3
+  required_columns: [name, salary]
+  descending_numeric: salary
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, salary FROM employees
+  ORDER BY salary DESC
+  LIMIT 1, 3;
+  ```
+
+  ## Why
+  MySQL allows `LIMIT offset, count` (note: arg order is *offset first*, opposite of the standard). Postgres only supports `LIMIT count OFFSET offset`. Use the standard form when targeting both DBs.

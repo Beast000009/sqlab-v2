@@ -1,0 +1,25 @@
+id: s-3-2
+title: Input Validation
+track: SQL Security
+readTime: 3 min read
+sections:
+  - { type: intro, text: "Input validation is a secondary defense layer. It reduces your attack surface and catches malformed data early — but it must complement parameterized queries, not replace them." }
+  - { type: heading, text: "Validation Principles" }
+  - { type: list, items: [
+      "<strong>Allow-list over deny-list</strong> — define exactly what is valid; reject everything else",
+      "<strong>Type checking</strong> — IDs should be integers, not arbitrary strings",
+      "<strong>Length limits</strong> — enforce maximum lengths on all inputs",
+      "<strong>Format validation</strong> — emails, dates, and phone numbers should match expected patterns",
+      "<strong>Range checking</strong> — numeric values should be within expected bounds",
+    ] }
+  - { type: code, label: "Example (Python)", content: "import re\n\ndef validate_username(username: str) -> str:\n    # Allow only alphanumeric + underscore, 1-30 chars\n    if not re.match(r'^[A-Za-z0-9_]{1,30}$', username):\n        raise ValueError('Invalid username format')\n    return username" }
+  - { type: heading, text: "Defense in Depth" }
+  - { type: text, text: "Use <em>multiple</em> independent layers — each one catches what the others miss:" }
+  - { type: list, items: [
+      "1. <strong>Parameterized queries</strong> — stops injection at the DB level",
+      "2. <strong>Input validation</strong> — rejects malformed data early",
+      "3. <strong>Least-privilege DB user</strong> — limits damage if attacked",
+      "4. <strong>Error handling</strong> — don't leak DB structure in error messages",
+      "5. <strong>WAF</strong> — Web Application Firewall as an outer layer",
+    ] }
+  - { type: tip, text: "Never rely on input validation alone to prevent SQL injection. A single regex bypass can defeat it. Parameterized queries are the only reliable primary defense." }

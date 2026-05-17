@@ -1,0 +1,32 @@
+id: my-group-concat
+title: GROUP_CONCAT (MySQL)
+difficulty: medium
+topic: String aggregation (MySQL)
+tables: [employees, departments]
+dialect: mysql
+description: |
+  <p>MySQL's <code>GROUP_CONCAT</code> joins values across a group into a comma-separated string.</p>
+  <p>For each department, return <code>department</code> and <code>members</code> (alphabetical names joined by <code>', '</code>).</p>
+hint: <code>GROUP_CONCAT(e.name ORDER BY e.name SEPARATOR ', ')</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT d.name AS department,
+         GROUP_CONCAT(e.name ORDER BY e.name SEPARATOR ', ') AS members
+  FROM departments d JOIN employees e ON e.dept_id = d.id
+  GROUP BY d.name ORDER BY d.name;
+successMsg: GROUP_CONCAT used.
+validate:
+  row_count: 3
+  required_columns: [department, members]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT d.name AS department,
+         GROUP_CONCAT(e.name ORDER BY e.name SEPARATOR ', ') AS members
+  FROM departments d JOIN employees e ON e.dept_id = d.id
+  GROUP BY d.name ORDER BY d.name;
+  ```
+
+  ## Why
+  GROUP_CONCAT is MySQL's analogue of Postgres `string_agg`. Default separator is `,`. Limit: `group_concat_max_len` (default 1024 bytes).

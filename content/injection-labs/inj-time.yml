@@ -1,0 +1,23 @@
+id: inj-time
+title: Time-based Blind Injection
+difficulty: hard
+type: search
+target_url: http://localhost:8089/check.php
+target: VulnerableApp — Search Endpoint
+objective: Confirm a hidden 'admin_logs' table exists when no response data and no error messages are visible — by measuring server response time.
+context: |
+  The endpoint always returns "OK", regardless of whether the query matches anything. The only side channel is <em>how long the server takes to respond</em>.
+template: |
+  SELECT 1 FROM products WHERE id = {ID}
+fields:
+  - { key: ID, label: Product ID, placeholder: "Try: 1; SELECT pg_sleep(3)--" }
+detectExpr: "/sleep|pg_sleep|benchmark|waitfor\\s+delay/i.test((vals.ID||'').toLowerCase())"
+hints:
+  - "If neither output nor error leaks, you can use response time as a side channel."
+  - "PostgreSQL has pg_sleep(seconds). MySQL has SLEEP(seconds). MSSQL has WAITFOR DELAY."
+  - "Conditional sleep: 1 AND (CASE WHEN (SELECT count(*) FROM admin_logs) > 0 THEN pg_sleep(3) ELSE pg_sleep(0) END) IS NOT NULL"
+solution: { ID: "1; SELECT pg_sleep(3)--" }
+explanation: |
+  Time-based blind injection uses sleep functions inside conditional branches. If the conditional matches, the server pauses (e.g. 3 seconds), revealing the answer. Each bit of extracted data costs one observable delay.
+defense: |
+  Parameterize. Also: set a strict <code>statement_timeout</code> at the DB level (e.g. 2s) — that alone breaks time-based exfiltration. Drop sleep / benchmark privileges from the app's DB user.

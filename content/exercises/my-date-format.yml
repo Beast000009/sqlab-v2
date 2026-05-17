@@ -1,0 +1,28 @@
+id: my-date-format
+title: DATE_FORMAT (MySQL)
+difficulty: medium
+topic: Date formatting (MySQL)
+tables: [employees]
+dialect: mysql
+description: |
+  <p>Format <code>hire_date</code> as <code>'YYYY/MM'</code> using MySQL's <code>DATE_FORMAT</code>.</p>
+  <p>Return <code>name</code> and <code>hired</code>, sorted by hired ascending.</p>
+hint: <code>DATE_FORMAT(hire_date, '%Y/%m')</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, DATE_FORMAT(hire_date, '%Y/%m') AS hired
+  FROM employees ORDER BY hired, name;
+successMsg: Formatted.
+validate:
+  row_count: 7
+  required_columns: [name, hired]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, DATE_FORMAT(hire_date, '%Y/%m') AS hired
+  FROM employees ORDER BY hired, name;
+  ```
+
+  ## Why
+  MySQL's format codes (`%Y`, `%m`, `%d`) differ from Postgres's `TO_CHAR(date, 'YYYY/MM')`. Both work but the syntax doesn't translate directly.

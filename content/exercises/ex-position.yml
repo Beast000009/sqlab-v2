@@ -1,0 +1,26 @@
+id: ex-position
+title: Find substring position
+difficulty: easy
+topic: POSITION
+tables: [users]
+description: |
+  <p>For each user, return <code>email</code> and the 1-based <code>at_pos</code> position of <code>@</code> in the email.</p>
+hint: <code>POSITION('@' IN email)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT email, POSITION('@' IN email)::INT AS at_pos
+  FROM users ORDER BY email;
+successMsg: Position found.
+validate:
+  row_count: 4
+  required_columns: [email, at_pos]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT email, POSITION('@' IN email)::INT AS at_pos
+  FROM users ORDER BY email;
+  ```
+
+  ## Why
+  POSITION returns 1-based offset (0 if not found). Equivalent to `strpos(string, substring)` shorthand.

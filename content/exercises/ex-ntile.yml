@@ -1,0 +1,28 @@
+id: ex-ntile
+title: Quartile buckets
+difficulty: hard
+topic: NTILE
+tables: [employees]
+description: |
+  <p>Bucket employees into <strong>4 quartiles</strong> by salary using <code>NTILE(4)</code>.</p>
+  <p>Return <code>name</code>, <code>salary</code>, <code>quartile</code>, sorted by salary ascending.</p>
+hint: <code>NTILE(4) OVER (ORDER BY salary)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, salary, NTILE(4) OVER (ORDER BY salary)::INT AS quartile
+  FROM employees ORDER BY salary;
+successMsg: Quartiled.
+validate:
+  row_count: 7
+  required_columns: [name, salary, quartile]
+  ascending_numeric: salary
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, salary, NTILE(4) OVER (ORDER BY salary)::INT AS quartile
+  FROM employees ORDER BY salary;
+  ```
+
+  ## Why
+  NTILE distributes rows into N buckets as evenly as possible. With 7 rows and 4 buckets: 2, 2, 2, 1.

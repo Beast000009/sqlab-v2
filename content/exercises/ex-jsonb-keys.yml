@@ -1,0 +1,27 @@
+id: ex-jsonb-keys
+title: JSON object keys
+difficulty: hard
+topic: JSON / jsonb_object_keys
+tables: []
+description: |
+  <p>Return the keys of <code>'{"name":"alice","age":30,"role":"admin"}'</code> as one row per key.</p>
+  <p>Column: <code>key</code>, sorted alphabetically.</p>
+hint: <code>jsonb_object_keys('{...}'::jsonb)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT jsonb_object_keys('{"name":"alice","age":30,"role":"admin"}'::jsonb) AS key
+  ORDER BY key;
+successMsg: JSON keys enumerated.
+validate:
+  row_count: 3
+  required_columns: [key]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT jsonb_object_keys('{"name":"alice","age":30,"role":"admin"}'::jsonb) AS key
+  ORDER BY key;
+  ```
+
+  ## Why
+  Set-returning function — one row per key. Useful for schema discovery on dynamic JSON.

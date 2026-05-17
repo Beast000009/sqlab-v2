@@ -1,0 +1,33 @@
+id: ch-4
+title: Manager Report
+difficulty: medium
+topic: Self JOIN
+tables: [employees]
+solvedBy: 1876
+description: |
+  List each employee with their manager's name. Use a self-join. Return <code>employee_name</code> and <code>manager_name</code>. Skip employees with no manager.
+hint: Self-join the table with two aliases.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT e.name AS employee_name, m.name AS manager_name
+  FROM employees e
+  JOIN employees m ON e.manager_id = m.id
+  ORDER BY employee_name;
+successMsg: Manager report complete.
+validate:
+  row_count_min: 3
+  required_columns: [employee_name, manager_name]
+
+editorial: |
+  ## Approach
+  Self-join the employees table; one alias is the employee, the other their manager.
+  
+  ```sql
+  SELECT e.name AS employee_name, m.name AS manager_name
+  FROM employees e JOIN employees m ON e.manager_id = m.id
+  ORDER BY employee_name;
+  ```
+  
+  ## Why
+  Two aliases let you treat one physical table as two logical ones.

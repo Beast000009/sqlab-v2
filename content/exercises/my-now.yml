@@ -1,0 +1,25 @@
+id: my-now
+title: NOW() and CURDATE() (MySQL)
+difficulty: easy
+topic: Current time (MySQL)
+tables: []
+dialect: mysql
+description: |
+  <p>Return one row with three columns: <code>ts</code> = current timestamp, <code>day</code> = current date, <code>year</code> = current year.</p>
+hint: <code>NOW()</code>, <code>CURDATE()</code>, <code>YEAR(NOW())</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT NOW() AS ts, CURDATE() AS day, YEAR(NOW()) AS year;
+successMsg: Time fetched.
+validate:
+  row_count: 1
+  required_columns: [ts, day, year]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT NOW() AS ts, CURDATE() AS day, YEAR(NOW()) AS year;
+  ```
+
+  ## Why
+  MySQL has many date helpers: `NOW()`, `CURDATE()`, `CURTIME()`, `YEAR()`, `MONTH()`, `DAY()`. Postgres equivalents: `now()`, `CURRENT_DATE`, `EXTRACT(YEAR FROM now())`.

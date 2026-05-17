@@ -1,0 +1,43 @@
+id: ex-case-agg
+title: Conditional Aggregation
+difficulty: medium
+topic: CASE
+tables: [orders]
+description: |
+  <p>Return a single row showing how many orders are in each status.</p>
+  <p>Columns: <code>delivered</code>, <code>shipped</code>, <code>pending</code>. Use <code>CASE ... WHEN</code> inside <code>SUM()</code>.</p>
+hint: |
+  <code>SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END)</code> counts conditionally.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT
+    SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END)::INT AS delivered,
+    SUM(CASE WHEN status='shipped'   THEN 1 ELSE 0 END)::INT AS shipped,
+    SUM(CASE WHEN status='pending'   THEN 1 ELSE 0 END)::INT AS pending
+  FROM orders;
+successMsg: Conditional aggregation mastered!
+validate:
+  row_count: 1
+  required_columns: [delivered, shipped, pending]
+
+editorial: |
+  ## Approach
+  Wrap each conditional inside SUM. The "1" sums to the count; "0" contributes nothing.
+  
+  ```sql
+  SELECT
+    SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END)::INT AS delivered,
+    SUM(CASE WHEN status='shipped'   THEN 1 ELSE 0 END)::INT AS shipped,
+    SUM(CASE WHEN status='pending'   THEN 1 ELSE 0 END)::INT AS pending
+  FROM orders;
+  ```
+  
+  ## Why
+  Pivots N rows into N columns in a single scan — much faster than running 3 separate queries.
+  
+  ## Cleaner in Postgres
+  ```sql
+  COUNT(*) FILTER (WHERE status='delivered') AS delivered
+  ```
+  Same semantics, less typing. See the FILTER lesson.

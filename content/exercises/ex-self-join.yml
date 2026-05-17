@@ -1,0 +1,39 @@
+id: ex-self-join
+title: Employee → Manager (Self JOIN)
+difficulty: medium
+topic: Self JOIN
+tables: [employees]
+description: |
+  <p>List each employee with their manager's name. Use a <strong>self-join</strong> on the <code>employees</code> table.</p>
+  <p>Return <code>employee</code>, <code>manager</code>, ordered by employee. Skip top-level employees (those with no manager).</p>
+hint: |
+  Alias the table twice: <code>FROM employees e JOIN employees m ON e.manager_id = m.id</code>.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT e.name AS employee, m.name AS manager
+  FROM employees e
+  JOIN employees m ON e.manager_id = m.id
+  ORDER BY e.name;
+successMsg: Self-join complete!
+validate:
+  row_count_min: 3
+  required_columns: [employee, manager]
+
+editorial: |
+  ## Approach
+  Alias the same table twice. One alias is "the employee", the other is "their manager".
+  
+  ```sql
+  SELECT e.name AS employee, m.name AS manager
+  FROM employees e
+  JOIN employees m ON e.manager_id = m.id
+  ORDER BY e.name;
+  ```
+  
+  ## Why
+  Self-joins traverse hierarchies one level at a time. For multi-level hierarchies (find all reports up to N levels), use a recursive CTE.
+  
+  ## Common mistakes
+  - Forgetting the alias and getting "column reference is ambiguous".
+  - Using INNER JOIN when you want to keep top-level employees (manager_id IS NULL): use LEFT JOIN.

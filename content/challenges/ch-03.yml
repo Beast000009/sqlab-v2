@@ -1,0 +1,35 @@
+id: ch-3
+title: Department Salary Budget
+difficulty: medium
+topic: GROUP BY
+tables: [employees, departments]
+solvedBy: 3102
+description: |
+  For each department, return <code>department</code>, <code>total_salary</code>, and <code>avg_salary</code> (rounded to 2 decimals). Sort by total_salary descending.
+hint: Combine JOIN, GROUP BY, SUM, AVG.
+starterCode: |
+  SELECT d.name AS department, SUM(e.salary) AS total_salary, ROUND(AVG(e.salary), 2) AS avg_salary
+  FROM employees e
+solution: |
+  SELECT d.name AS department, SUM(e.salary) AS total_salary, ROUND(AVG(e.salary), 2) AS avg_salary
+  FROM employees e
+  JOIN departments d ON e.dept_id = d.id
+  GROUP BY d.name
+  ORDER BY total_salary DESC;
+successMsg: Budgets calculated.
+validate:
+  row_count: 3
+  required_columns: [department, total_salary, avg_salary]
+
+editorial: |
+  ## Approach
+  JOIN, GROUP BY department, SUM + AVG.
+  
+  ```sql
+  SELECT d.name AS department, SUM(e.salary) AS total_salary, ROUND(AVG(e.salary), 2) AS avg_salary
+  FROM employees e JOIN departments d ON e.dept_id = d.id
+  GROUP BY d.name ORDER BY total_salary DESC;
+  ```
+  
+  ## Why
+  Multiple aggregates over the same GROUP BY come "for free" — one pass through the data.

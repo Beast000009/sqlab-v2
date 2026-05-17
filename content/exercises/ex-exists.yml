@@ -1,0 +1,37 @@
+id: ex-exists
+title: Customers Who Bought Something
+difficulty: hard
+topic: EXISTS
+tables: [users, orders]
+description: |
+  <p>Find users who have <strong>at least one order</strong>. Use <code>EXISTS</code>.</p>
+  <p>Return their <code>username</code>, ordered alphabetically.</p>
+hint: <code>WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)</code>
+starterCode: |
+  SELECT u.username FROM users u
+  WHERE 
+solution: |
+  SELECT u.username FROM users u
+  WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)
+  ORDER BY u.username;
+successMsg: Active customers identified via EXISTS!
+validate:
+  row_count: 3
+  required_columns: [username]
+
+editorial: |
+  ## Approach
+  `EXISTS (subquery)` is true if the subquery returns at least one row.
+  
+  ```sql
+  SELECT u.username FROM users u
+  WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)
+  ORDER BY u.username;
+  ```
+  
+  ## Why
+  Often **faster** than `IN (subquery)` because EXISTS short-circuits — it stops at the first matching row per outer row.
+  
+  ## Common mistakes
+  - `EXISTS (SELECT * FROM …)` works but `SELECT 1` makes intent clear — you only care if a row exists, not what's in it.
+  - `NOT EXISTS` for anti-joins is usually faster than `NOT IN`, especially when the subquery returns NULLs (which break NOT IN).

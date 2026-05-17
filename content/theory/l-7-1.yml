@@ -1,0 +1,13 @@
+id: l-7-1
+title: Common Table Expressions
+track: SQL Fundamentals
+readTime: 5 min read
+sections:
+  - { type: intro, text: "A CTE (<code>WITH ... AS</code>) names an intermediate result so you can reference it later in the same query. Think of it as a 'named subquery' — but more readable and reusable." }
+  - { type: heading, text: "Refactor pyramid into a pipeline" }
+  - { type: code, label: "Without CTE — nested subqueries", content: "SELECT category, total\nFROM (\n  SELECT category, SUM(price) AS total\n  FROM products\n  GROUP BY category\n) sub\nWHERE total > 200;" }
+  - { type: code, label: "With CTE — flat pipeline", content: "WITH cat_totals AS (\n  SELECT category, SUM(price) AS total\n  FROM products\n  GROUP BY category\n)\nSELECT category, total\nFROM cat_totals\nWHERE total > 200;" }
+  - { type: heading, text: "Recursive CTEs" }
+  - { type: text, text: "Recursive CTEs let you traverse hierarchies (org charts, file trees, dependency graphs)." }
+  - { type: code, label: "Walk an org chart", content: "WITH RECURSIVE org AS (\n  SELECT id, name, 1 AS level\n  FROM employees\n  WHERE manager_id IS NULL          -- base case: top of tree\n  UNION ALL\n  SELECT e.id, e.name, o.level + 1  -- recursive: children of current\n  FROM employees e\n  JOIN org o ON e.manager_id = o.id\n)\nSELECT * FROM org ORDER BY level, name;" }
+  - { type: tip, text: "Postgres treats CTEs as optimization fences by default — that means the planner may NOT inline them, even when inlining would be faster. From PG12+, CTEs are inlined when they're non-recursive and used once. Use <code>MATERIALIZED</code> / <code>NOT MATERIALIZED</code> to force behavior." }

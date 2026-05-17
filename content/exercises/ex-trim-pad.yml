@@ -1,0 +1,25 @@
+id: ex-trim-pad
+title: Trim and pad
+difficulty: easy
+topic: String formatting
+tables: []
+description: |
+  <p>Take the literal string <code>'  hello  '</code>, trim whitespace, then left-pad to length 10 with the character <code>*</code>.</p>
+  <p>Return one row, column <code>padded</code>.</p>
+hint: <code>LPAD(TRIM('  hello  '), 10, '*')</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT LPAD(TRIM('  hello  '), 10, '*') AS padded;
+successMsg: Trimmed + padded.
+validate:
+  row_count: 1
+  required_columns: [padded]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT LPAD(TRIM('  hello  '), 10, '*') AS padded;
+  ```
+
+  ## Why
+  `TRIM` strips whitespace by default. `LPAD(s, n, c)` pads left with `c` to reach length `n`.

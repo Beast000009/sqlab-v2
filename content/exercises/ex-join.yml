@@ -1,0 +1,40 @@
+id: ex-join
+title: Employee Directory
+difficulty: medium
+topic: INNER JOIN
+tables: [employees, departments]
+description: |
+  <p>Build an employee directory with department info.</p>
+  <p>Return <code>name</code>, <code>department</code> (dept name as alias), and <code>salary</code>. Sort by department, then by name alphabetically.</p>
+hint: |
+  <code>INNER JOIN departments d ON e.dept_id = d.id</code>, then <code>ORDER BY d.name, e.name</code>.
+starterCode: |
+  SELECT e.name, d.name AS department, e.salary
+  FROM employees e
+solution: |
+  SELECT e.name, d.name AS department, e.salary
+  FROM employees e
+  INNER JOIN departments d ON e.dept_id = d.id
+  ORDER BY d.name, e.name;
+successMsg: Employee directory built!
+validate:
+  row_count: 7
+  required_columns: [name, department, salary]
+
+editorial: |
+  ## Approach
+  `INNER JOIN` returns rows where the ON condition matches in *both* tables.
+  
+  ```sql
+  SELECT e.name, d.name AS department, e.salary
+  FROM employees e
+  INNER JOIN departments d ON e.dept_id = d.id
+  ORDER BY d.name, e.name;
+  ```
+  
+  ## Why
+  Aliases (`e`, `d`) keep the SELECT readable when both tables have columns with the same name (`name` in this case).
+  
+  ## Common mistakes
+  - Forgetting `ON` — Postgres errors. MySQL would do a cross join silently.
+  - Using `WHERE e.dept_id = d.id` instead of `ON`. Works for INNER joins; breaks LEFT/RIGHT joins subtly.

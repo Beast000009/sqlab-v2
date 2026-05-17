@@ -1,0 +1,106 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: API — install + typecheck
+        working-directory: apps/api
+        run: |
+          npm install --no-audit --no-fund
+          npx tsc --noEmit -p tsconfig.json
+
+      - name: Validate content YAML
+        run: |
+          python3 - <<'PY'
+          import os, yaml, sys
+          root = 'content'
+          ok = True
+          for sub in ['exercises','challenges','injection-labs','theory']:
+            d = os.path.join(root, sub)
+            for f in os.listdir(d):
+              if not f.endswith('.yml'): continue
+              try:
+                yaml.safe_load(open(os.path.join(d, f)))
+              except Exception as e:
+                print(f"YAML error in {f}: {e}")
+                ok = False
+          yaml.safe_load(open(os.path.join(root,'curriculum.yml')))
+          yaml.safe_load(open(os.path.join(root,'db-schema.yml')))
+          sys.exit(0 if ok else 1)
+          PY
+
+      - name: Set up Docker buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Docker build — web
+        run: docker build -t sqlab-web ./apps/web
+
+      - name: Docker build — api
+        run: docker build -t sqlab-api ./apps/api
+
+      - name: Docker build — CTF targets
+        run: |
+          docker build -t sqlab-ctf-bank    ./ctf-targets/vulnerable-bank
+          docker build -t sqlab-ctf-vulnshop ./ctf-targets/vulnshop
+
+      - name: Smoke — compose up + curl API
+        run: |
+          docker compose up -d --build
+          # Wait for /api/health
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4000/api/health > /dev/null; then break; fi
+            sleep 2
+          done
+          curl -sf http://localhost:4000/api/health
+          curl -sf http://localhost:4000/api/curriculum | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['exercises']) >= 30, 'exercises'; assert len(d['injectionLabs']) >= 8, 'labs'; print('ok')"
+          docker compose down
+
+  publish:
+    needs: build-and-test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build + push multi-arch images
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          OWNER=${GITHUB_REPOSITORY_OWNER,,}
+          for svc in web api; do
+            docker buildx build --platform linux/amd64,linux/arm64 \
+              -t ghcr.io/$OWNER/sqlab-$svc:$VERSION \
+              -t ghcr.io/$OWNER/sqlab-$svc:latest \
+              --push ./apps/$svc
+          done
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            -t ghcr.io/$OWNER/sqlab-ctf-bank:$VERSION \
+            -t ghcr.io/$OWNER/sqlab-ctf-bank:latest \
+            --push ./ctf-targets/vulnerable-bank
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            -t ghcr.io/$OWNER/sqlab-ctf-vulnshop:$VERSION \
+            -t ghcr.io/$OWNER/sqlab-ctf-vulnshop:latest \
+            --push ./ctf-targets/vulnshop

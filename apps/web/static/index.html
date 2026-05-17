@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SQLab — SQL Learning Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; overflow: hidden; }
+  body { background: #080c12; font-family: 'DM Sans', sans-serif; color: #e6edf3; -webkit-font-smoothing: antialiased; }
+
+  .hl-k { color: #ff7b72; font-weight: 600; }
+  .hl-s { color: #a5d6ff; }
+  .hl-c { color: #8b949e; font-style: italic; }
+  .hl-n { color: #79c0ff; }
+  .hl-o { color: #e6edf3; }
+  .hl-i { color: #cae8ff; }
+
+  .ex-note { color: #484f58; font-size: 12.5px; margin-top: 8px; }
+  code { background: #21262d; padding: 1px 5px; border-radius: 4px;
+         font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #a5d6ff; }
+  strong { color: #e6edf3; }
+  em { color: #8b949e; }
+  p { margin: 0 0 10px; }
+  h4 { margin: 14px 0 6px; color: #8b949e; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+  @keyframes sqlab-drop {
+    0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    70%  { opacity: 0.9; }
+    100% { transform: translateY(105vh) rotate(800deg) scale(0.5); opacity: 0; }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  button { font-family: 'DM Sans', sans-serif; }
+  textarea, input { font-family: 'DM Sans', sans-serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="app-data.js"></script>
+
+<script type="text/babel" src="components/SQLEditor.jsx"></script>
+<script type="text/babel" src="components/Sidebar.jsx"></script>
+<script type="text/babel" src="screens/Onboarding.jsx"></script>
+<script type="text/babel" src="screens/Dashboard.jsx"></script>
+<script type="text/babel" src="screens/Curriculum.jsx"></script>
+<script type="text/babel" src="screens/ExerciseLab.jsx"></script>
+<script type="text/babel" src="screens/InjectionLab.jsx"></script>
+<script type="text/babel" src="screens/Challenges.jsx"></script>
+<script type="text/babel" src="screens/Sandbox.jsx"></script>
+<script type="text/babel" src="screens/Profile.jsx"></script>
+<script type="text/babel" src="screens/TheoryModal.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const STORAGE_KEY = 'sqlab_v1';
+const EMPTY_COMPLETED = {
+  exercises:  new Set(),
+  challenges: new Set(),
+  injections: new Set(),
+};
+
+function App() {
+  const [screen,          setScreen]          = useState('onboarding');
+  const [userName,        setUserName]        = useState('Alex');
+  const [exerciseId,      setExerciseId]      = useState(null);
+  const [isChallenge,     setIsChallenge]     = useState(false);
+  const [injectionId,     setInjectionId]     = useState('inj-or');
+  const [completed,       setCompleted]       = useState(EMPTY_COMPLETED);
+  const [theoryLessonId,  setTheoryLessonId]  = useState(null);
+  const [storageLoaded,   setStorageLoaded]   = useState(false);
+
+  // ── Load from localStorage ────────────────────────────────
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        setCompleted({
+          exercises:  new Set(data.exercises  || []),
+          challenges: new Set(data.challenges || []),
+          injections: new Set(data.injections || []),
+        });
+        if (data.userName)       setUserName(data.userName);
+        if (data.pastOnboarding) setScreen('dashboard');
+      }
+    } catch(e) {}
+    setStorageLoaded(true);
+  }, []);
+
+  // ── Persist to localStorage ───────────────────────────────
+  useEffect(() => {
+    if (!storageLoaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        exercises:      [...completed.exercises],
+        challenges:     [...completed.challenges],
+        injections:     [...completed.injections],
+        userName,
+        pastOnboarding: screen !== 'onboarding',
+      }));
+    } catch(e) {}
+  }, [completed, userName, screen, storageLoaded]);
+
+  // ── Global keyboard shortcuts ─────────────────────────────
+  useEffect(() => {
+    const handler = (e) => {
+      if (['TEXTAREA','INPUT'].includes(document.activeElement?.tagName)) return;
+      if (e.key === 'Escape') {
+        if (theoryLessonId) { setTheoryLessonId(null); return; }
+        if (screen === 'exercise') navigate(isChallenge ? 'challenges' : 'curriculum');
+        if (screen === 'injection') navigate('curriculum');
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [screen, isChallenge, theoryLessonId]);
+
+  const markComplete = (type, id) =>
+    setCompleted(prev => ({ ...prev, [type]: new Set([...prev[type], id]) }));
+
+  const navigate = (scr, data = {}) => {
+    if (data.exerciseId)  { setExerciseId(data.exerciseId);  setIsChallenge(!!data.isChallenge); }
+    if (data.injectionId) { setInjectionId(data.injectionId); }
+    setScreen(scr);
+  };
+
+  const fixedHeight = ['exercise','injection','sandbox'].includes(screen);
+
+  return (
+    <div style={{ display:'flex', height:'100vh', overflow:'hidden', background:'#080c12' }}>
+
+      {screen !== 'onboarding' && <Sidebar screen={screen} userName={userName} onNavigate={s => navigate(s)} />}
+
+      <main style={{ flex:1, minWidth:0, overflow: fixedHeight ? 'hidden' : 'auto',
+                     height:'100vh', display:'flex', flexDirection:'column' }}>
+
+        {screen === 'onboarding' && (
+          <Onboarding onComplete={name => {
+            setUserName(name || 'Alex');
+            navigate('dashboard');
+          }} />
+        )}
+        {screen === 'dashboard' && (
+          <Dashboard userName={userName} onNavigate={navigate} completed={completed} />
+        )}
+        {screen === 'curriculum' && (
+          <Curriculum
+            onNavigate={navigate}
+            completed={completed}
+            onOpenTheory={id => setTheoryLessonId(id)}
+          />
+        )}
+        {screen === 'exercise' && exerciseId && (
+          <ExerciseLab
+            key={exerciseId}
+            exerciseId={exerciseId}
+            isChallenge={isChallenge}
+            onBack={() => navigate(isChallenge ? 'challenges' : 'curriculum')}
+            onComplete={id => markComplete(isChallenge ? 'challenges' : 'exercises', id)}
+            completed={completed}
+          />
+        )}
+        {screen === 'injection' && (
+          <InjectionLab
+            key={injectionId}
+            labId={injectionId}
+            onNavigate={navigate}
+            completed={completed}
+            onComplete={id => markComplete('injections', id)}
+          />
+        )}
+        {screen === 'challenges' && (
+          <Challenges
+            onOpen={(id, ch) => navigate('exercise', { exerciseId: id, isChallenge: ch })}
+            completed={completed}
+          />
+        )}
+        {screen === 'sandbox'  && <Sandbox />}
+        {screen === 'profile'  && (
+          <Profile userName={userName} onNavigate={navigate} completed={completed} />
+        )}
+      </main>
+
+      {/* Theory modal overlay */}
+      {theoryLessonId && (
+        <TheoryModal
+          lessonId={theoryLessonId}
+          onClose={() => setTheoryLessonId(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function MountWhenReady() {
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => {
+    (window.SQLAB_READY || Promise.resolve()).then(() => setReady(true));
+  }, []);
+  if (!ready) {
+    return (
+      <div style={{ display:'grid', placeItems:'center', height:'100vh',
+                    color:'#8b949e', fontFamily:"'DM Sans',sans-serif", fontSize:14 }}>
+        <div>
+          <div style={{ width:32, height:32, border:'3px solid #21262d', borderTopColor:'#388bfd',
+                        borderRadius:'50%', animation:'spin 0.8s linear infinite', margin:'0 auto 12px' }} />
+          Loading SQLab…
+        </div>
+      </div>
+    );
+  }
+  return <App />;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<MountWhenReady />);
+</script>
+</body>
+</html>

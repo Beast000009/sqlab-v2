@@ -1,0 +1,47 @@
+id: ex-having
+title: Well-Paid Departments
+difficulty: medium
+topic: HAVING
+tables: [employees, departments]
+description: |
+  <p>Find departments where the <strong>average salary exceeds $85,000</strong>.</p>
+  <p>Return <code>department name</code> and <code>avg_salary</code> (ROUND to 2 decimal places), sorted by avg_salary descending.</p>
+hint: After <code>GROUP BY d.name</code>, add <code>HAVING AVG(e.salary) &gt; 85000</code>.
+starterCode: |
+  SELECT d.name, ROUND(AVG(e.salary), 2) AS avg_salary
+  FROM employees e
+  JOIN departments d ON e.dept_id = d.id
+solution: |
+  SELECT d.name, ROUND(AVG(e.salary), 2) AS avg_salary
+  FROM employees e
+  JOIN departments d ON e.dept_id = d.id
+  GROUP BY d.name
+  HAVING AVG(e.salary) > 85000
+  ORDER BY avg_salary DESC;
+successMsg: High-earning departments identified!
+validate:
+  row_count_min: 1
+  row_count_max: 3
+  required_columns: [avg_salary]
+
+editorial: |
+  ## Approach
+  `HAVING` filters *after* grouping, when the predicate uses an aggregate.
+  
+  ```sql
+  SELECT d.name, ROUND(AVG(e.salary), 2) AS avg_salary
+  FROM employees e JOIN departments d ON e.dept_id = d.id
+  GROUP BY d.name
+  HAVING AVG(e.salary) > 85000
+  ORDER BY avg_salary DESC;
+  ```
+  
+  ## Why
+  - `WHERE` runs before GROUP BY → filters rows.
+  - `HAVING` runs after → filters groups.
+  
+  You cannot put an aggregate in `WHERE` (it doesn't exist yet at that stage).
+  
+  ## Common mistakes
+  - Using `WHERE AVG(salary) > 85000` — syntax error.
+  - Filtering with `HAVING d.name = 'X'` when `WHERE` would also work — `WHERE` is faster (smaller groups to aggregate).

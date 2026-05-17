@@ -1,0 +1,32 @@
+id: ch-1
+title: Second Highest Salary
+difficulty: medium
+topic: Subqueries
+tables: [employees]
+solvedBy: 2341
+description: |
+  Write a query to find the second-highest distinct salary in the employees table. Return it as <code>SecondHighestSalary</code>.
+hint: <code>MAX(salary) WHERE salary &lt; (SELECT MAX(salary) FROM employees)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT MAX(salary) AS SecondHighestSalary
+  FROM employees
+  WHERE salary < (SELECT MAX(salary) FROM employees);
+successMsg: Second-highest salary found.
+validate:
+  row_count: 1
+  required_columns: [SecondHighestSalary]
+
+editorial: |
+  ## Approach
+  Same as the `ex-correlated` exercise.
+  
+  ```sql
+  SELECT MAX(salary) AS SecondHighestSalary
+  FROM employees
+  WHERE salary < (SELECT MAX(salary) FROM employees);
+  ```
+  
+  ## Why
+  LeetCode often asks this in the form "return NULL if no second highest exists". MAX() of an empty set returns NULL naturally — no special case needed.

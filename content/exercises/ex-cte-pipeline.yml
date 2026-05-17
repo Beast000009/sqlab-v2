@@ -1,0 +1,49 @@
+id: ex-cte-pipeline
+title: Customer Lifetime Value (CTE)
+difficulty: hard
+topic: CTEs
+tables: [users, orders]
+description: |
+  <p>Build a CTE-based pipeline that returns each user's <code>username</code> and <code>lifetime_value</code> (sum of <code>total</code>), sorted descending.</p>
+  <p>Users with no orders should appear with <code>lifetime_value = 0</code>.</p>
+hint: |
+  Use a CTE to compute per-user totals, then LEFT JOIN to <code>users</code> and <code>COALESCE</code> nulls to 0.
+starterCode: |
+  WITH user_totals AS (
+    
+  )
+  SELECT 
+solution: |
+  WITH user_totals AS (
+    SELECT user_id, SUM(total) AS lifetime_value
+    FROM orders GROUP BY user_id
+  )
+  SELECT u.username, COALESCE(ut.lifetime_value, 0)::NUMERIC AS lifetime_value
+  FROM users u
+  LEFT JOIN user_totals ut ON ut.user_id = u.id
+  ORDER BY lifetime_value DESC, u.username;
+successMsg: CTE pipeline complete!
+validate:
+  row_count: 4
+  required_columns: [username, lifetime_value]
+
+editorial: |
+  ## Approach
+  CTE computes per-user totals; outer query LEFT JOINs to users so zero-order customers still appear.
+  
+  ```sql
+  WITH user_totals AS (
+    SELECT user_id, SUM(total) AS lifetime_value
+    FROM orders GROUP BY user_id
+  )
+  SELECT u.username, COALESCE(ut.lifetime_value, 0)::NUMERIC AS lifetime_value
+  FROM users u
+  LEFT JOIN user_totals ut ON ut.user_id = u.id
+  ORDER BY lifetime_value DESC, u.username;
+  ```
+  
+  ## Why
+  CTEs make multi-step pipelines readable. Each `WITH` block is a labeled intermediate result.
+  
+  ## Postgres-specific
+  Pre-PG12 CTEs were optimization fences (never inlined). PG12+ inlines them when non-recursive + used once. Use `WITH name AS MATERIALIZED (...)` to force the old behavior.

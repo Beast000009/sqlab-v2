@@ -1,0 +1,29 @@
+id: ex-grouping-sets
+title: ROLLUP for subtotals
+difficulty: hard
+topic: GROUPING SETS
+tables: [orders]
+description: |
+  <p>Show order counts grouped by status, plus a grand total row.</p>
+  <p>Use <code>GROUP BY ROLLUP (status)</code>. Columns: <code>status</code>, <code>n</code>.</p>
+hint: <code>GROUP BY ROLLUP (status)</code> adds a NULL-status grand-total row.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT status, COUNT(*)::INT AS n
+  FROM orders GROUP BY ROLLUP (status)
+  ORDER BY status NULLS LAST;
+successMsg: ROLLUP applied.
+validate:
+  row_count_min: 3
+  required_columns: [status, n]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT status, COUNT(*)::INT AS n
+  FROM orders GROUP BY ROLLUP (status)
+  ORDER BY status NULLS LAST;
+  ```
+
+  ## Why
+  `ROLLUP (a, b)` produces subtotals at each level + a grand total. The grand-total row has NULL for grouping columns.

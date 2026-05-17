@@ -1,0 +1,31 @@
+id: ex-distinct
+title: Unique Departments
+difficulty: easy
+topic: DISTINCT
+tables: [employees]
+description: |
+  <p>The <code>employees</code> table has 7 rows but only 3 distinct <code>dept_id</code> values.</p>
+  <p>Return the <strong>distinct</strong> dept_ids.</p>
+hint: <code>SELECT DISTINCT dept_id FROM employees</code> — DISTINCT removes duplicate rows.
+starterCode: |
+  SELECT DISTINCT 
+solution: SELECT DISTINCT dept_id FROM employees ORDER BY dept_id;
+successMsg: 3 distinct departments found!
+validate:
+  row_count: 3
+  required_columns: [dept_id]
+
+editorial: |
+  ## Approach
+  `SELECT DISTINCT col` collapses duplicate values in `col`.
+  
+  ```sql
+  SELECT DISTINCT dept_id FROM employees ORDER BY dept_id;
+  ```
+  
+  ## Why
+  `DISTINCT` is implemented as a sort+dedupe (or hash agg). Cheap on small data, can be slow on huge tables without an index — usually rewrite as `GROUP BY` or `SELECT ... FROM ... WHERE ... LIMIT 1` per group.
+  
+  ## Common mistakes
+  - `SELECT DISTINCT dept_id, salary` ≠ "distinct dept_ids". It dedupes the *pair* — usually not what you want.
+  - Forgetting `ORDER BY` — DISTINCT does not guarantee a sort.

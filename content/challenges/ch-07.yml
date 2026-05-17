@@ -1,0 +1,32 @@
+id: ch-7
+title: Revenue by Order Status
+difficulty: easy
+topic: GROUP BY
+tables: [orders]
+solvedBy: 6234
+description: |
+  Calculate total revenue (SUM of <code>total</code>) for each <code>status</code>. Alias as <code>revenue</code>. Sort by revenue descending.
+hint: GROUP BY status, SUM(total).
+starterCode: |
+  SELECT 
+solution: |
+  SELECT status, SUM(total) AS revenue
+  FROM orders
+  GROUP BY status
+  ORDER BY revenue DESC;
+successMsg: Revenue grouped.
+validate:
+  row_count_min: 2
+  required_columns: [status, revenue]
+
+editorial: |
+  ## Approach
+  GROUP BY status, SUM(total).
+  
+  ```sql
+  SELECT status, SUM(total) AS revenue
+  FROM orders GROUP BY status ORDER BY revenue DESC;
+  ```
+  
+  ## Why
+  Single-column aggregation, sorted output. Foundational reporting pattern.

@@ -1,0 +1,31 @@
+id: ex-null
+title: Top-Level Employees
+difficulty: easy
+topic: NULL Handling
+tables: [employees]
+description: |
+  <p>Find employees who have <strong>no manager</strong> (i.e., they are top-level staff).</p>
+  <p>Return their <code>name</code> and <code>salary</code>.</p>
+hint: Use <code>WHERE manager_id IS NULL</code> to find rows where manager_id has no value.
+starterCode: |
+  SELECT name, salary FROM employees
+solution: SELECT name, salary FROM employees WHERE manager_id IS NULL;
+successMsg: 3 top-level employees found!
+validate:
+  row_count: 3
+  required_columns: [name, salary]
+
+editorial: |
+  ## Approach
+  `IS NULL` is the only correct way to test for NULL.
+  
+  ```sql
+  SELECT name, salary FROM employees WHERE manager_id IS NULL;
+  ```
+  
+  ## Why
+  SQL's three-valued logic: `NULL = NULL` returns NULL (not true). `WHERE` keeps only `TRUE` rows, so `= NULL` always filters everything out.
+  
+  ## Common mistakes
+  - `WHERE manager_id = NULL` — returns 0 rows always.
+  - `WHERE NOT (manager_id = 5)` — does not include nulls! Use `manager_id != 5 OR manager_id IS NULL`.

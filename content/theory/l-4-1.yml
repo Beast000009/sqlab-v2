@@ -1,0 +1,12 @@
+id: l-4-1
+title: CASE expressions
+track: SQL Fundamentals
+readTime: 4 min read
+sections:
+  - { type: intro, text: "CASE is SQL's if/then/else. It lets you transform values inline — categorizing, bucketing, or pivoting on the fly." }
+  - { type: heading, text: "Searched CASE" }
+  - { type: code, label: "Salary bands", content: "SELECT\n  name,\n  salary,\n  CASE\n    WHEN salary >= 100000 THEN 'senior'\n    WHEN salary >= 75000  THEN 'mid'\n    ELSE                       'junior'\n  END AS band\nFROM employees;" }
+  - { type: heading, text: "Conditional aggregation" }
+  - { type: text, text: "Combine CASE with SUM/COUNT to <strong>pivot</strong> rows into columns." }
+  - { type: code, label: "Count orders per status in one row", content: "SELECT\n  SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status='pending'   THEN 1 ELSE 0 END) AS pending,\n  SUM(CASE WHEN status='shipped'   THEN 1 ELSE 0 END) AS shipped\nFROM orders;" }
+  - { type: tip, text: "Postgres also supports <code>FILTER (WHERE …)</code> on aggregates — often cleaner than CASE: <code>COUNT(*) FILTER (WHERE status='delivered')</code>." }

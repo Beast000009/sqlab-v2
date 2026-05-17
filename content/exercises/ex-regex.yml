@@ -1,0 +1,26 @@
+id: ex-regex
+title: Names ending in vowel
+difficulty: medium
+topic: Regex matching
+tables: [employees]
+description: |
+  <p>Find employees whose <code>name</code> ends in a vowel (a, e, i, o, u — case insensitive).</p>
+  <p>Return <code>name</code>, ordered alphabetically.</p>
+hint: <code>name ~* '[aeiou]$'</code>
+starterCode: |
+  SELECT name FROM employees
+  WHERE 
+solution: |
+  SELECT name FROM employees WHERE name ~* '[aeiou]$' ORDER BY name;
+successMsg: Regex match applied.
+validate:
+  row_count_min: 1
+  required_columns: [name]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name FROM employees WHERE name ~* '[aeiou]$' ORDER BY name;
+  ```
+
+  ## Why
+  Postgres regex operators: `~` case-sensitive, `~*` case-insensitive, `!~` negation. The `$` anchor matches end of string.

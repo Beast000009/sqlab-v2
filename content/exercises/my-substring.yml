@@ -1,0 +1,25 @@
+id: my-substring
+title: SUBSTRING (MySQL)
+difficulty: easy
+topic: String functions (MySQL)
+tables: [users]
+dialect: mysql
+description: |
+  <p>Return each user's <code>email</code> and the first 5 chars of the email as <code>prefix</code>.</p>
+hint: <code>SUBSTRING(email, 1, 5)</code> or <code>LEFT(email, 5)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT email, SUBSTRING(email, 1, 5) AS prefix FROM users ORDER BY email;
+successMsg: Substring extracted.
+validate:
+  row_count: 4
+  required_columns: [email, prefix]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT email, SUBSTRING(email, 1, 5) AS prefix FROM users ORDER BY email;
+  ```
+
+  ## Why
+  `SUBSTRING(str, start, length)` — 1-based start, like Postgres `SUBSTRING(str FROM start FOR length)` and `LEFT/RIGHT(str, n)` for prefix/suffix.

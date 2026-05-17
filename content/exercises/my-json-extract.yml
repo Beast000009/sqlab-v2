@@ -1,0 +1,26 @@
+id: my-json-extract
+title: JSON_EXTRACT path (MySQL)
+difficulty: medium
+topic: JSON (MySQL)
+tables: []
+dialect: mysql
+description: |
+  <p>Extract the <code>name</code> field from the JSON literal <code>'{"name":"alice","age":30}'</code> using MySQL's <code>JSON_EXTRACT</code> + the <code>-&gt;&gt;</code> operator.</p>
+  <p>Return one row with column <code>extracted</code> = <code>alice</code> (no surrounding quotes).</p>
+hint: <code>JSON_UNQUOTE(JSON_EXTRACT('{...}', '$.name'))</code> or just <code>'{...}' -&gt;&gt; '$.name'</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT '{"name":"alice","age":30}' ->> '$.name' AS extracted;
+successMsg: JSON extracted.
+validate:
+  row_count: 1
+  required_columns: [extracted]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT '{"name":"alice","age":30}' ->> '$.name' AS extracted;
+  ```
+
+  ## Why
+  `->` returns JSON (with quotes); `->>` returns unquoted scalar. Paths use `$.field` MySQL syntax (Postgres uses `'field'`).

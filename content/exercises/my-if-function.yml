@@ -1,0 +1,29 @@
+id: my-if-function
+title: IF() inline conditional (MySQL)
+difficulty: easy
+topic: Conditional (MySQL)
+tables: [employees]
+dialect: mysql
+description: |
+  <p>MySQL has a shorter <code>IF(cond, a, b)</code> function (Postgres uses CASE).</p>
+  <p>Return <code>name</code>, <code>salary</code>, and <code>tier</code> = <code>'high'</code> if salary &gt;= 90000 else <code>'low'</code>. Sort by salary descending.</p>
+hint: <code>IF(salary &gt;= 90000, 'high', 'low')</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, salary, IF(salary >= 90000, 'high', 'low') AS tier
+  FROM employees ORDER BY salary DESC;
+successMsg: IF() applied.
+validate:
+  row_count: 7
+  required_columns: [name, salary, tier]
+  descending_numeric: salary
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, salary, IF(salary >= 90000, 'high', 'low') AS tier
+  FROM employees ORDER BY salary DESC;
+  ```
+
+  ## Why
+  MySQL's `IF(cond, a, b)` is sugar for `CASE WHEN cond THEN a ELSE b END`. Less portable but more readable for short conditionals.

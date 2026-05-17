@@ -1,0 +1,42 @@
+id: ex-subquery
+title: Above-Average Earners
+difficulty: hard
+topic: Subqueries
+tables: [employees]
+description: |
+  <p>Find employees who earn <strong>more than the company-wide average salary</strong>.</p>
+  <p>Return <code>name</code> and <code>salary</code>, sorted highest first. Use a <em>subquery</em> to calculate the average.</p>
+hint: <code>WHERE salary &gt; (SELECT AVG(salary) FROM employees)</code>
+starterCode: |
+  SELECT name, salary
+  FROM employees
+  WHERE salary > (
+    -- subquery here
+  )
+  ORDER BY salary DESC;
+solution: |
+  SELECT name, salary FROM employees
+  WHERE salary > (SELECT AVG(salary) FROM employees)
+  ORDER BY salary DESC;
+successMsg: Above-average earners found via subquery!
+validate:
+  row_count_min: 3
+  row_count_max: 6
+  required_columns: [name, salary]
+
+editorial: |
+  ## Approach
+  Compute the company-wide AVG in a scalar subquery, compare each row's salary to it.
+  
+  ```sql
+  SELECT name, salary FROM employees
+  WHERE salary > (SELECT AVG(salary) FROM employees)
+  ORDER BY salary DESC;
+  ```
+  
+  ## Why
+  A scalar subquery returns one row, one column. The planner often materializes it once and reuses the result.
+  
+  ## Common mistakes
+  - Putting an aggregate in WHERE directly: `WHERE salary > AVG(salary)` — error. Aggregates need GROUP BY or a subquery.
+  - Re-running the subquery per row when it could be hoisted — Postgres usually does this for you, but other DBs may not. Use a CTE to force a single evaluation if needed.

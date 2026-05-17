@@ -1,0 +1,35 @@
+id: ch-5
+title: Orphan Departments
+difficulty: easy
+topic: LEFT JOIN
+tables: [employees, departments]
+solvedBy: 4521
+description: |
+  Find departments that have NO employees assigned. Return only the <code>department</code> name.
+hint: LEFT JOIN + WHERE employee_id IS NULL.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT d.name AS department
+  FROM departments d
+  LEFT JOIN employees e ON e.dept_id = d.id
+  WHERE e.id IS NULL;
+successMsg: Orphan departments found.
+validate:
+  row_count_min: 0
+  row_count_max: 3
+  required_columns: [department]
+
+editorial: |
+  ## Approach
+  LEFT JOIN + WHERE IS NULL = anti-join.
+  
+  ```sql
+  SELECT d.name AS department
+  FROM departments d
+  LEFT JOIN employees e ON e.dept_id = d.id
+  WHERE e.id IS NULL;
+  ```
+  
+  ## Why
+  Three idioms for the same intent: `LEFT JOIN ... WHERE x IS NULL`, `NOT EXISTS`, `EXCEPT`. The planner usually picks the same plan; readability dictates which to use.

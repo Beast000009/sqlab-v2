@@ -1,0 +1,33 @@
+id: ex-having-count
+title: Loyal customers (≥2 orders)
+difficulty: medium
+topic: HAVING COUNT
+tables: [users, orders]
+description: |
+  <p>Find users who have placed at least <strong>2 orders</strong>. Return <code>username</code> and <code>order_count</code>, sorted by order_count descending.</p>
+hint: <code>HAVING COUNT(*) &gt;= 2</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT u.username, COUNT(*)::INT AS order_count
+  FROM users u JOIN orders o ON o.user_id = u.id
+  GROUP BY u.username
+  HAVING COUNT(*) >= 2
+  ORDER BY order_count DESC;
+successMsg: Loyal customers identified.
+validate:
+  row_count_min: 1
+  required_columns: [username, order_count]
+  descending_numeric: order_count
+editorial: |
+  ## Approach
+  ```sql
+  SELECT u.username, COUNT(*)::INT AS order_count
+  FROM users u JOIN orders o ON o.user_id = u.id
+  GROUP BY u.username
+  HAVING COUNT(*) >= 2
+  ORDER BY order_count DESC;
+  ```
+
+  ## Why
+  HAVING filters after grouping. WHERE filters rows before grouping.

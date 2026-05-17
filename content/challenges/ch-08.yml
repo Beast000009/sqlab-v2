@@ -1,0 +1,37 @@
+id: ch-8
+title: Average Order Value
+difficulty: medium
+topic: JOIN + Agg
+tables: [users, orders]
+solvedBy: 2789
+description: |
+  For each user, calculate <code>avg_order_value</code>. Only include users with <strong>2 or more</strong> orders. Sort by avg_order_value descending.
+hint: HAVING COUNT(*) >= 2.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT u.username, ROUND(AVG(o.total), 2) AS avg_order_value
+  FROM users u
+  JOIN orders o ON o.user_id = u.id
+  GROUP BY u.username
+  HAVING COUNT(*) >= 2
+  ORDER BY avg_order_value DESC;
+successMsg: AOV computed for loyal users.
+validate:
+  row_count_min: 1
+  required_columns: [username, avg_order_value]
+
+editorial: |
+  ## Approach
+  JOIN, GROUP BY user, HAVING count >= 2.
+  
+  ```sql
+  SELECT u.username, ROUND(AVG(o.total), 2) AS avg_order_value
+  FROM users u JOIN orders o ON o.user_id = u.id
+  GROUP BY u.username
+  HAVING COUNT(*) >= 2
+  ORDER BY avg_order_value DESC;
+  ```
+  
+  ## Why
+  HAVING runs after GROUP BY → can filter on aggregates. WHERE cannot.

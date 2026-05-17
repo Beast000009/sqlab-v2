@@ -1,0 +1,66 @@
+employees:
+  cols:
+    - { name: id,         type: INT,     pk: true }
+    - { name: name,       type: VARCHAR }
+    - { name: dept_id,    type: INT,     fk: departments.id }
+    - { name: salary,     type: DECIMAL }
+    - { name: hire_date,  type: DATE }
+    - { name: manager_id, type: INT,     fk: employees.id, nullable: true }
+  preview:
+    - { id: 1, name: "Alice Johnson", dept_id: 1, salary: 95000,  hire_date: "2020-03-15", manager_id: null }
+    - { id: 2, name: "Bob Smith",     dept_id: 2, salary: 72000,  hire_date: "2019-07-22", manager_id: 7 }
+    - { id: 3, name: "Carol White",   dept_id: 1, salary: 88000,  hire_date: "2021-01-10", manager_id: 7 }
+    - { id: 4, name: "David Brown",   dept_id: 3, salary: 65000,  hire_date: "2022-05-30", manager_id: 6 }
+
+departments:
+  cols:
+    - { name: id,       type: INT,     pk: true }
+    - { name: name,     type: VARCHAR }
+    - { name: budget,   type: DECIMAL }
+    - { name: location, type: VARCHAR }
+  preview:
+    - { id: 1, name: "Engineering", budget: 500000, location: "New York" }
+    - { id: 2, name: "Marketing",   budget: 200000, location: "Los Angeles" }
+    - { id: 3, name: "Finance",     budget: 300000, location: "Chicago" }
+
+users:
+  cols:
+    - { name: id,         type: INT,     pk: true }
+    - { name: username,   type: VARCHAR }
+    - { name: email,      type: VARCHAR }
+    - { name: created_at, type: DATE }
+  preview:
+    - { id: 1, username: "alice", email: "alice@example.com",  created_at: "2023-01-15" }
+    - { id: 2, username: "bob",   email: "bob@example.com",    created_at: "2023-02-20" }
+    - { id: 3, username: "carol", email: "carol@example.com",  created_at: "2023-03-10" }
+    - { id: 4, username: "admin", email: "admin@vulnbank.com", created_at: "2022-01-01" }
+
+products:
+  cols:
+    - { name: id,       type: INT,     pk: true }
+    - { name: name,     type: VARCHAR }
+    - { name: category, type: VARCHAR }
+    - { name: price,    type: DECIMAL }
+    - { name: stock,    type: INT }
+  preview:
+    - { id: 1, name: "Wireless Headphones", category: "Electronics", price: 89.99,  stock: 150 }
+    - { id: 2, name: "Running Shoes",       category: "Sports",      price: 129.99, stock: 80 }
+    - { id: 3, name: "Coffee Maker",        category: "Kitchen",     price: 49.99,  stock: 200 }
+    - { id: 4, name: "Yoga Mat",            category: "Sports",      price: 34.99,  stock: 300 }
+    - { id: 5, name: "Smart Watch",         category: "Electronics", price: 299.99, stock: 50 }
+    - { id: 6, name: "Blender",             category: "Kitchen",     price: 79.99,  stock: 120 }
+
+orders:
+  cols:
+    - { name: id,         type: INT, pk: true }
+    - { name: user_id,    type: INT, fk: users.id }
+    - { name: product_id, type: INT, fk: products.id }
+    - { name: quantity,   type: INT }
+    - { name: total,      type: DECIMAL }
+    - { name: status,     type: VARCHAR }
+    - { name: created_at, type: DATE }
+  preview:
+    - { id: 1, user_id: 1, product_id: 1, quantity: 1, total: 89.99,  status: "delivered", created_at: "2024-01-10" }
+    - { id: 2, user_id: 2, product_id: 3, quantity: 2, total: 99.98,  status: "delivered", created_at: "2024-01-15" }
+    - { id: 3, user_id: 1, product_id: 5, quantity: 1, total: 299.99, status: "shipped",   created_at: "2024-02-01" }
+    - { id: 4, user_id: 3, product_id: 2, quantity: 2, total: 259.98, status: "pending",   created_at: "2024-02-15" }

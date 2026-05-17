@@ -1,0 +1,25 @@
+id: ex-pg-typeof
+title: Inspect a column's type
+difficulty: easy
+topic: Introspection
+tables: [employees]
+description: |
+  <p>Return the data type of the <code>salary</code> column using <code>pg_typeof</code>.</p>
+  <p>One row, column <code>salary_type</code>.</p>
+hint: <code>pg_typeof(salary)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT pg_typeof(salary)::TEXT AS salary_type FROM employees LIMIT 1;
+successMsg: Type inspected.
+validate:
+  row_count: 1
+  required_columns: [salary_type]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT pg_typeof(salary)::TEXT AS salary_type FROM employees LIMIT 1;
+  ```
+
+  ## Why
+  `pg_typeof` returns the runtime type of an expression. Handy for debugging cast issues.

@@ -1,0 +1,29 @@
+id: ex-date-arithmetic
+title: Tenure in years
+difficulty: medium
+topic: Date arithmetic
+tables: [employees]
+description: |
+  <p>For each employee, compute their <code>tenure_years</code> (integer years between <code>hire_date</code> and CURRENT_DATE) and return <code>name</code>, <code>hire_date</code>, <code>tenure_years</code>.</p>
+  <p>Sort by tenure descending.</p>
+hint: <code>EXTRACT(YEAR FROM AGE(CURRENT_DATE, hire_date))::INT</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, hire_date,
+    EXTRACT(YEAR FROM AGE(CURRENT_DATE, hire_date))::INT AS tenure_years
+  FROM employees ORDER BY tenure_years DESC;
+successMsg: Tenure computed.
+validate:
+  row_count: 7
+  required_columns: [name, hire_date, tenure_years]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, hire_date,
+    EXTRACT(YEAR FROM AGE(CURRENT_DATE, hire_date))::INT AS tenure_years
+  FROM employees ORDER BY tenure_years DESC;
+  ```
+
+  ## Why
+  `AGE(end, start)` returns an INTERVAL. `EXTRACT(YEAR FROM ...)` pulls the calendar years out.

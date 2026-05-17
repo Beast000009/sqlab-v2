@@ -1,0 +1,27 @@
+id: ex-upper-lower
+title: Case normalization
+difficulty: easy
+topic: Case functions
+tables: [users]
+description: |
+  <p>Return each user's <code>username</code> uppercased and <code>email</code> lowercased.</p>
+  <p>Columns: <code>shouty_name</code>, <code>email</code>, sorted by shouty_name.</p>
+hint: <code>UPPER(username)</code>, <code>LOWER(email)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT UPPER(username) AS shouty_name, LOWER(email) AS email
+  FROM users ORDER BY shouty_name;
+successMsg: Normalized.
+validate:
+  row_count: 4
+  required_columns: [shouty_name, email]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT UPPER(username) AS shouty_name, LOWER(email) AS email
+  FROM users ORDER BY shouty_name;
+  ```
+
+  ## Why
+  For case-insensitive comparison, normalize at write time (or use `citext` extension).

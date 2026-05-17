@@ -1,0 +1,27 @@
+id: ex-date-trunc
+title: Orders per month
+difficulty: medium
+topic: Date truncation
+tables: [orders]
+description: |
+  <p>Group orders by month (truncated to the first day of the month).</p>
+  <p>Return <code>month</code> and <code>order_count</code>, ordered by month.</p>
+hint: <code>DATE_TRUNC('month', created_at) AS month</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT DATE_TRUNC('month', created_at)::DATE AS month, COUNT(*)::INT AS order_count
+  FROM orders GROUP BY month ORDER BY month;
+successMsg: Monthly buckets built.
+validate:
+  row_count_min: 2
+  required_columns: [month, order_count]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT DATE_TRUNC('month', created_at)::DATE AS month, COUNT(*)::INT AS order_count
+  FROM orders GROUP BY month ORDER BY month;
+  ```
+
+  ## Why
+  `DATE_TRUNC` zeros out finer-grained parts. Index on `DATE_TRUNC('month', created_at)` (expression index) for fast monthly rollups on big tables.

@@ -1,0 +1,37 @@
+id: ex-dml-update
+title: UPDATE with WHERE
+difficulty: medium
+topic: DML
+tables: [employees]
+description: |
+  <p>Give a 10% raise to everyone in department 3.</p>
+  <p>Then return all rows in dept 3 with <code>name</code> and (new) <code>salary</code>, ordered by name.</p>
+  <p class="ex-note">Note: this runs on the shared playground. The change persists until "Reset DB".</p>
+hint: |
+  Use two statements separated by a semicolon. First <code>UPDATE employees SET salary = salary * 1.1 WHERE dept_id = 3;</code>, then <code>SELECT</code>.
+starterCode: |
+  UPDATE employees SET 
+solution: |
+  UPDATE employees SET salary = (salary * 1.1)::INT WHERE dept_id = 3;
+  SELECT name, salary FROM employees WHERE dept_id = 3 ORDER BY name;
+successMsg: Raises applied.
+validate:
+  row_count: 2
+  required_columns: [name, salary]
+
+editorial: |
+  ## Approach
+  Two statements: UPDATE then SELECT. Multi-statement is supported in the sandbox.
+  
+  ```sql
+  UPDATE employees SET salary = (salary * 1.1)::INT WHERE dept_id = 3;
+  SELECT name, salary FROM employees WHERE dept_id = 3 ORDER BY name;
+  ```
+  
+  ## Why
+  - The UPDATE doesn't return rows; the second SELECT shows the result.
+  - `(salary * 1.1)::INT` casts back to INT — the playground table's salary column is INT.
+  
+  ## Common mistakes
+  - Forgetting WHERE → updates **every** row. Always test with a SELECT first.
+  - Updating in place is permanent (until Reset DB) — the playground self-heals if you drop a table, but it doesn't roll back data changes.

@@ -1,0 +1,42 @@
+id: ex-conditional-rank
+title: Densest Salary Tier
+difficulty: hard
+topic: Window functions
+tables: [employees]
+description: |
+  <p>Return each employee's <code>name</code>, <code>salary</code>, and <code>tier</code> where tier = 'top' if their salary is in the top 3 company-wide, otherwise 'rest'.</p>
+hint: |
+  Use <code>RANK() OVER (ORDER BY salary DESC)</code> inside a subquery, then CASE on the rank.
+starterCode: |
+  WITH ranked AS (
+    
+  )
+  SELECT 
+solution: |
+  WITH ranked AS (
+    SELECT name, salary, RANK() OVER (ORDER BY salary DESC) AS rk FROM employees
+  )
+  SELECT name, salary, CASE WHEN rk <= 3 THEN 'top' ELSE 'rest' END AS tier
+  FROM ranked ORDER BY rk, name;
+successMsg: Tiered correctly.
+validate:
+  row_count: 7
+  required_columns: [name, salary, tier]
+
+editorial: |
+  ## Approach
+  Rank in a CTE, then map to a tier with CASE.
+  
+  ```sql
+  WITH ranked AS (
+    SELECT name, salary, RANK() OVER (ORDER BY salary DESC) AS rk FROM employees
+  )
+  SELECT name, salary, CASE WHEN rk <= 3 THEN 'top' ELSE 'rest' END AS tier
+  FROM ranked ORDER BY rk, name;
+  ```
+  
+  ## Why
+  You can't reference a window function in a WHERE or CASE in the same SELECT — wrap in CTE/subquery first.
+  
+  ## Why RANK and not ROW_NUMBER
+  RANK handles salary ties — if three people tie at the top, all three are "top". ROW_NUMBER would pick one arbitrarily.

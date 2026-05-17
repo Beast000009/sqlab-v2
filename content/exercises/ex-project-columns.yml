@@ -1,0 +1,31 @@
+id: ex-project-columns
+title: Pick Specific Columns
+difficulty: easy
+topic: SELECT
+tables: [employees]
+description: |
+  <p>Retrieve only the <code>name</code> and <code>salary</code> columns from every employee.</p>
+  <p class="ex-note">Returns 7 rows × 2 columns.</p>
+hint: List the column names after <code>SELECT</code>, separated by commas.
+starterCode: |
+  SELECT 
+solution: SELECT name, salary FROM employees;
+successMsg: Projected name + salary successfully!
+validate:
+  row_count: 7
+  required_columns: [name, salary]
+
+editorial: |
+  ## Approach
+  List only the columns you want, comma-separated, after `SELECT`.
+  
+  ```sql
+  SELECT name, salary FROM employees;
+  ```
+  
+  ## Why
+  Projection is one of the cheapest operations — the database returns only the bytes you asked for. Wider rows mean more I/O.
+  
+  ## Common mistakes
+  - `SELECT name salary` (no comma) — Postgres treats `salary` as an alias for `name`. Always comma-separate.
+  - Forgetting to alias derived columns: `salary*12` will show up as `?column?`.

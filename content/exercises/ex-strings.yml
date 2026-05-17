@@ -1,0 +1,35 @@
+id: ex-strings
+title: Email Domains
+difficulty: medium
+topic: String functions
+tables: [users]
+description: |
+  <p>Extract the email domain (everything after <code>@</code>) from each user.</p>
+  <p>Return <code>username</code> and <code>domain</code>, ordered by domain then username.</p>
+hint: |
+  <code>SPLIT_PART(email, '@', 2)</code> returns the part after the @.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT username, SPLIT_PART(email, '@', 2) AS domain
+  FROM users
+  ORDER BY domain, username;
+successMsg: Domains extracted!
+validate:
+  row_count: 4
+  required_columns: [username, domain]
+
+editorial: |
+  ## Approach
+  `SPLIT_PART(s, delim, n)` returns the n-th part.
+  
+  ```sql
+  SELECT username, SPLIT_PART(email, '@', 2) AS domain
+  FROM users ORDER BY domain, username;
+  ```
+  
+  ## Why
+  Postgres has rich string functions: `SUBSTRING`, `POSITION`, `LEFT`, `RIGHT`, `REGEXP_REPLACE`, `STRING_TO_ARRAY`. `SPLIT_PART` is shorthand for the common "give me the n-th piece" need.
+  
+  ## Common mistakes
+  - `SPLIT_PART(email, '@', 1)` returns the local part, not the domain. Index 2 is correct.

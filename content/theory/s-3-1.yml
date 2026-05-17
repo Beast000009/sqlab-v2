@@ -1,0 +1,14 @@
+id: s-3-1
+title: Parameterized Queries
+track: SQL Security
+readTime: 4 min read
+sections:
+  - { type: intro, text: "Parameterized queries (also called prepared statements) are the primary — and most reliable — defense against SQL injection. They separate the SQL structure from the data, so user input can never be interpreted as SQL code." }
+  - { type: heading, text: "How They Work" }
+  - { type: text, text: "Instead of embedding values in the query string, you use <strong>placeholders</strong> and pass values separately. The database driver handles escaping and type checking automatically." }
+  - { type: code, label: "Python / psycopg2", content: "# ✅ SAFE\ncursor.execute(\n  \"SELECT * FROM users WHERE username = %s AND password = %s\",\n  (username, password)  # ← passed as data, never interpreted as SQL\n)" }
+  - { type: code, label: "Node.js / pg", content: "// ✅ SAFE\nclient.query(\n  'SELECT * FROM users WHERE username = $1 AND password = $2',\n  [username, password]\n)" }
+  - { type: code, label: "PHP / PDO", content: "// ✅ SAFE\n$stmt = $pdo->prepare(\n  'SELECT * FROM users WHERE username = ? AND password = ?'\n);\n$stmt->execute([$username, $password]);" }
+  - { type: heading, text: "Why It Works" }
+  - { type: text, text: "The SQL structure is sent to the database <em>first</em> and compiled. The values are sent <em>separately</em> afterward. The database engine treats them as data, not code — even if they contain quotes, comments, or SQL keywords." }
+  - { type: tip, text: "Parameterized queries are not optional — they are the baseline requirement for any database-backed application. ORMs (Django ORM, Prisma, ActiveRecord) use them automatically, but raw SQL statements always need explicit parameterization." }

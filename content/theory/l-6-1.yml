@@ -1,0 +1,24 @@
+id: l-6-1
+title: Window Functions
+track: SQL Fundamentals
+readTime: 7 min read
+sections:
+  - { type: intro, text: "Window functions perform calculations across rows related to the current row — without collapsing them into a single result like GROUP BY does. They are the most powerful feature in modern SQL." }
+  - { type: heading, text: "The Key Difference from GROUP BY" }
+  - { type: code, label: "GROUP BY collapses rows", content: "-- Returns ONE row per dept\nSELECT dept_id, AVG(salary)\nFROM employees\nGROUP BY dept_id;" }
+  - { type: code, label: "OVER preserves all rows", content: "-- Returns ALL 7 rows + computed column\nSELECT name, salary,\n  AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg\nFROM employees;" }
+  - { type: heading, text: "Ranking Functions" }
+  - { type: func-table, rows: [
+      { func: "ROW_NUMBER()", desc: "Unique sequential number, no ties", example: "1, 2, 3, 4, 5" },
+      { func: "RANK()",       desc: "Rank with gaps for ties",           example: "1, 2, 2, 4, 5" },
+      { func: "DENSE_RANK()", desc: "Rank without gaps",                 example: "1, 2, 2, 3, 4" },
+    ] }
+  - { type: code, label: "Rank employees by salary within each department", content: "SELECT\n  e.name,\n  e.salary,\n  d.name AS department,\n  RANK() OVER (\n    PARTITION BY e.dept_id\n    ORDER BY e.salary DESC\n  ) AS dept_rank\nFROM employees e\nJOIN departments d ON e.dept_id = d.id;" }
+  - { type: heading, text: "The OVER Clause" }
+  - { type: list, items: [
+      "<code>OVER ()</code> — applies to all rows in the result",
+      "<code>OVER (PARTITION BY col)</code> — restarts calculation for each group",
+      "<code>OVER (ORDER BY col)</code> — ordered window (running totals, rankings)",
+      "<code>OVER (PARTITION BY col ORDER BY col2)</code> — partitioned + ordered",
+    ] }
+  - { type: tip, text: "Window functions run AFTER WHERE and GROUP BY, but BEFORE ORDER BY and LIMIT. You cannot use them directly in a WHERE clause — wrap the query in a CTE or subquery instead." }

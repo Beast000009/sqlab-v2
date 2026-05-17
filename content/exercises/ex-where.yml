@@ -1,0 +1,32 @@
+id: ex-where
+title: High Earners
+difficulty: easy
+topic: WHERE
+tables: [employees]
+description: |
+  <p>Management needs a list of high earners for a compensation review.</p>
+  <p>Find all employees whose <code>salary</code> is <strong>greater than $80,000</strong>. Return all columns.</p>
+hint: Add <code>WHERE salary &gt; 80000</code> after the FROM clause.
+starterCode: |
+  SELECT * FROM employees
+  WHERE 
+solution: SELECT * FROM employees WHERE salary > 80000;
+successMsg: 4 high earners identified!
+validate:
+  row_count: 4
+  required_columns: [id, name, salary]
+
+editorial: |
+  ## Approach
+  `WHERE` filters rows *before* aggregation, sort, and limit.
+  
+  ```sql
+  SELECT * FROM employees WHERE salary > 80000;
+  ```
+  
+  ## Why
+  The planner pushes WHERE filters down into the storage layer when possible (e.g. index seek) — much faster than scanning everything and filtering in memory.
+  
+  ## Common mistakes
+  - `=` for ranges (`salary = 80000`) returns only exact matches. Use `>=`, `>`, `BETWEEN` for ranges.
+  - Comparing to `NULL` with `=`: always returns NULL (falsy). Use `IS NULL` / `IS NOT NULL`.

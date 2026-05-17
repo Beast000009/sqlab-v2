@@ -1,0 +1,14 @@
+id: l-1-1
+title: What is SQL?
+track: SQL Fundamentals
+readTime: 4 min read
+sections:
+  - { type: intro, text: "SQL (Structured Query Language) is the universal language for communicating with relational databases. Created in the 1970s at IBM, it's used by billions of applications worldwide — from tiny mobile apps to massive cloud platforms." }
+  - { type: heading, text: "Relational Databases" }
+  - { type: text, text: "A relational database organizes data into <strong>tables</strong>. Each table has <strong>columns</strong> (what kind of data) and <strong>rows</strong> (the actual records). Tables relate to each other via shared keys." }
+  - { type: code, label: "employees table — example", content: "id | name          | dept_id | salary\n---+---------------+---------+--------\n 1 | Alice Johnson  |       1 | 95000\n 2 | Bob Smith      |       2 | 72000\n 3 | Carol White    |       1 | 88000" }
+  - { type: heading, text: "Your First Query" }
+  - { type: text, text: "<code>SELECT</code> is the most fundamental SQL statement. It retrieves data from a table." }
+  - { type: code, label: "Syntax", content: "SELECT column1, column2\nFROM table_name\nWHERE condition;" }
+  - { type: code, label: "Examples", content: "-- All columns, all rows\nSELECT * FROM employees;\n\n-- Specific columns only\nSELECT name, salary FROM employees;\n\n-- With a filter\nSELECT name FROM employees WHERE salary > 80000;" }
+  - { type: tip, text: "The asterisk (*) means 'all columns'. In production code, always name columns explicitly — it makes queries self-documenting and protects against schema changes." }

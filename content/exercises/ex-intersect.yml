@@ -1,0 +1,31 @@
+id: ex-intersect
+title: Common buyers
+difficulty: medium
+topic: INTERSECT
+tables: [orders]
+description: |
+  <p>Find user_ids who have orders with status <code>'delivered'</code> AND with status <code>'shipped'</code>.</p>
+  <p>Use INTERSECT. Sort ascending.</p>
+hint: |
+  Two SELECTs joined by <code>INTERSECT</code>.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT user_id FROM orders WHERE status='delivered'
+  INTERSECT
+  SELECT user_id FROM orders WHERE status='shipped'
+  ORDER BY user_id;
+successMsg: Set intersection applied.
+validate:
+  required_columns: [user_id]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT user_id FROM orders WHERE status='delivered'
+  INTERSECT
+  SELECT user_id FROM orders WHERE status='shipped'
+  ORDER BY user_id;
+  ```
+
+  ## Why
+  INTERSECT keeps only rows present in both sets. Same dedupe rules as UNION/EXCEPT.

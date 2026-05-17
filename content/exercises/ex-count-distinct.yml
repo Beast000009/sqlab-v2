@@ -1,0 +1,31 @@
+id: ex-count-distinct
+title: How Many Unique Buyers?
+difficulty: medium
+topic: COUNT DISTINCT
+tables: [orders]
+description: |
+  <p>How many distinct users have placed at least one order?</p>
+  <p>Return a single row with column <code>unique_buyers</code>.</p>
+hint: <code>COUNT(DISTINCT user_id)</code> counts only unique non-null values.
+starterCode: |
+  SELECT 
+solution: SELECT COUNT(DISTINCT user_id)::INT AS unique_buyers FROM orders;
+successMsg: Unique buyer count returned!
+validate:
+  row_count: 1
+  required_columns: [unique_buyers]
+
+editorial: |
+  ## Approach
+  `COUNT(DISTINCT col)` counts unique non-NULL values.
+  
+  ```sql
+  SELECT COUNT(DISTINCT user_id)::INT AS unique_buyers FROM orders;
+  ```
+  
+  ## Why
+  Equivalent to `(SELECT COUNT(*) FROM (SELECT DISTINCT user_id FROM orders) sub)` but much more concise.
+  
+  ## Common mistakes
+  - `COUNT(DISTINCT user_id, product_id)` is not valid in Postgres — use `COUNT(DISTINCT (user_id, product_id))` instead (composite type).
+  - For huge tables, `COUNT(DISTINCT)` is expensive; consider `HyperLogLog` (`approx_count_distinct` via extensions) for billion-row analytics.

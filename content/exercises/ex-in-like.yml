@@ -1,0 +1,40 @@
+id: ex-in-like
+title: Filter with IN and LIKE
+difficulty: easy
+topic: WHERE
+tables: [employees]
+description: |
+  <p>Find employees whose <code>dept_id</code> is in <code>(1, 3)</code> <em>and</em> whose <code>name</code> starts with the letter <strong>A, C, F, or G</strong>.</p>
+  <p>Return <code>name</code> and <code>dept_id</code> ordered by <code>name</code>.</p>
+hint: |
+  <code>dept_id IN (1, 3)</code> then combine with <code>AND name LIKE 'A%' OR name LIKE 'C%'</code> — or use a single regex / OR chain.
+starterCode: |
+  SELECT name, dept_id FROM employees
+  WHERE 
+solution: |
+  SELECT name, dept_id FROM employees
+  WHERE dept_id IN (1, 3)
+    AND (name LIKE 'A%' OR name LIKE 'C%' OR name LIKE 'F%' OR name LIKE 'G%')
+  ORDER BY name;
+successMsg: Filtered correctly!
+validate:
+  row_count: 4
+  required_columns: [name, dept_id]
+
+editorial: |
+  ## Approach
+  Combine `IN (...)` for discrete value sets with `LIKE 'A%'` for prefix matches.
+  
+  ```sql
+  SELECT name, dept_id FROM employees
+  WHERE dept_id IN (1, 3)
+    AND (name LIKE 'A%' OR name LIKE 'C%' OR name LIKE 'F%' OR name LIKE 'G%')
+  ORDER BY name;
+  ```
+  
+  ## Why
+  `IN` is just sugar for chained `OR =` — semantically identical. `LIKE` supports `%` (any chars) and `_` (one char).
+  
+  ## Common mistakes
+  - `name LIKE 'a%'` — `LIKE` is case-sensitive in Postgres. Use `ILIKE` for case-insensitive.
+  - Anchoring at both ends: `LIKE '%foo%'` cannot use a B-tree index. Use `pg_trgm` GIN index for fast contains-search.

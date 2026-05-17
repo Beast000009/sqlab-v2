@@ -1,0 +1,25 @@
+id: ex-mode-agg
+title: Most-shipped status (mode)
+difficulty: medium
+topic: MODE aggregate
+tables: [orders]
+description: |
+  <p>Find the <strong>most common</strong> order <code>status</code> using <code>MODE() WITHIN GROUP</code>.</p>
+  <p>Return one row, column <code>top_status</code>.</p>
+hint: <code>MODE() WITHIN GROUP (ORDER BY status)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT MODE() WITHIN GROUP (ORDER BY status) AS top_status FROM orders;
+successMsg: Mode found.
+validate:
+  row_count: 1
+  required_columns: [top_status]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT MODE() WITHIN GROUP (ORDER BY status) AS top_status FROM orders;
+  ```
+
+  ## Why
+  MODE is an ordered-set aggregate — same syntax family as percentile_cont. Returns the most frequent value (ties broken arbitrarily).

@@ -1,0 +1,36 @@
+id: ex-dates
+title: Employees Hired Per Year
+difficulty: medium
+topic: Date functions
+tables: [employees]
+description: |
+  <p>Group employees by the year they were hired.</p>
+  <p>Return <code>hire_year</code> and <code>headcount</code>, ordered by year ascending.</p>
+hint: <code>EXTRACT(YEAR FROM hire_date)</code> or <code>DATE_PART('year', hire_date)</code>.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT EXTRACT(YEAR FROM hire_date)::INT AS hire_year, COUNT(*)::INT AS headcount
+  FROM employees
+  GROUP BY hire_year
+  ORDER BY hire_year;
+successMsg: Hire-year breakdown done!
+validate:
+  row_count_min: 4
+  required_columns: [hire_year, headcount]
+
+editorial: |
+  ## Approach
+  `EXTRACT(YEAR FROM date_col)` pulls a calendar component. Group by it.
+  
+  ```sql
+  SELECT EXTRACT(YEAR FROM hire_date)::INT AS hire_year, COUNT(*)::INT AS headcount
+  FROM employees GROUP BY hire_year ORDER BY hire_year;
+  ```
+  
+  ## Why
+  Functions on grouping columns must produce the same value for rows that should group together. EXTRACT is deterministic.
+  
+  ## Common mistakes
+  - `GROUP BY hire_date` instead of `EXTRACT(YEAR FROM hire_date)` → one group per distinct date, not per year.
+  - Forgetting the cast: EXTRACT returns `double precision`, often surfaced as `2020` rendered as `2020.0`. Cast to INT.

@@ -1,0 +1,39 @@
+id: ex-pivot
+title: Pivot — Headcount by Department
+difficulty: hard
+topic: Pivoting
+tables: [employees, departments]
+description: |
+  <p>Reshape: one row, three columns named after each department (<code>engineering</code>, <code>marketing</code>, <code>finance</code>) with the headcount in each.</p>
+hint: |
+  Use <code>COUNT(*) FILTER (WHERE d.name='Engineering')</code> three times, one per department.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT
+    COUNT(*) FILTER (WHERE d.name='Engineering')::INT AS engineering,
+    COUNT(*) FILTER (WHERE d.name='Marketing')::INT   AS marketing,
+    COUNT(*) FILTER (WHERE d.name='Finance')::INT     AS finance
+  FROM employees e JOIN departments d ON e.dept_id = d.id;
+successMsg: Pivoted!
+validate:
+  row_count: 1
+  required_columns: [engineering, marketing, finance]
+
+editorial: |
+  ## Approach
+  Use FILTER (or CASE+SUM) once per category — one column per output column.
+  
+  ```sql
+  SELECT
+    COUNT(*) FILTER (WHERE d.name='Engineering')::INT AS engineering,
+    COUNT(*) FILTER (WHERE d.name='Marketing')::INT   AS marketing,
+    COUNT(*) FILTER (WHERE d.name='Finance')::INT     AS finance
+  FROM employees e JOIN departments d ON e.dept_id = d.id;
+  ```
+  
+  ## Why
+  Postgres has no native PIVOT syntax (unlike MSSQL/Oracle). This is the idiomatic workaround.
+  
+  ## Dynamic pivots
+  For unknown column sets, use the `tablefunc` extension's `crosstab()` function or generate the SQL at the application layer.

@@ -1,0 +1,41 @@
+id: ch-10
+title: Top Earner per Department
+difficulty: hard
+topic: Window
+tables: [employees, departments]
+solvedBy: 1203
+description: |
+  For each department, find the employee with the highest salary. Return <code>department</code>, <code>employee</code>, <code>salary</code>.
+hint: "Window function: ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC)."
+starterCode: |
+  WITH ranked AS (
+    
+  )
+  SELECT 
+solution: |
+  WITH ranked AS (
+    SELECT d.name AS department, e.name AS employee, e.salary,
+           ROW_NUMBER() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rn
+    FROM employees e JOIN departments d ON e.dept_id = d.id
+  )
+  SELECT department, employee, salary FROM ranked WHERE rn = 1 ORDER BY department;
+successMsg: Top earner per department.
+validate:
+  row_count: 3
+  required_columns: [department, employee, salary]
+
+editorial: |
+  ## Approach
+  Window functions in a CTE, then filter rn = 1.
+  
+  ```sql
+  WITH ranked AS (
+    SELECT d.name AS department, e.name AS employee, e.salary,
+           ROW_NUMBER() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rn
+    FROM employees e JOIN departments d ON e.dept_id = d.id
+  )
+  SELECT department, employee, salary FROM ranked WHERE rn = 1 ORDER BY department;
+  ```
+  
+  ## Why
+  You can't filter on a window function in the same SELECT — wrap in CTE first. Use RANK if you want all ties.

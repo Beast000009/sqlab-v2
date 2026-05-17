@@ -1,0 +1,25 @@
+id: ex-jsonb-field
+title: Extract JSON field
+difficulty: hard
+topic: JSON ops
+tables: []
+description: |
+  <p>Run this query exactly: it builds a JSON literal and extracts the <code>name</code> field.</p>
+  <p>Return a single row with column <code>extracted</code> = 'alice'.</p>
+hint: <code>'{"name":"alice"}'::jsonb -&gt;&gt; 'name'</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT ('{"name":"alice","age":30}'::jsonb ->> 'name') AS extracted;
+successMsg: JSON field extracted.
+validate:
+  row_count: 1
+  required_columns: [extracted]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT ('{"name":"alice","age":30}'::jsonb ->> 'name') AS extracted;
+  ```
+
+  ## Why
+  `->` returns JSON (for chaining). `->>` returns text (terminal extract). Use `jsonb` (binary) over `json` (text) for indexing.

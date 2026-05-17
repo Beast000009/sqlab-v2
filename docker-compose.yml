@@ -1,0 +1,167 @@
+name: sqlab
+
+services:
+  web:
+    build:
+      context: ./apps/web
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [sqlab]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://sqlab:sqlab@sandbox-pg:5432/sqlab
+      MYSQL_URL: mysql://sqlab:sqlab@sandbox-mysql:3306/sqlab
+      CONTENT_DIR: /content
+      DATA_DIR: /data
+    ports:
+      - "${API_PORT:-4000}:4000"
+    volumes:
+      - ./content:/content:ro
+      - sqlab-data:/data
+    depends_on:
+      sandbox-pg:
+        condition: service_healthy
+      sandbox-mysql:
+        condition: service_healthy
+    networks: [sqlab]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  sandbox-pg:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sqlab
+      POSTGRES_PASSWORD: sqlab
+      POSTGRES_DB: sqlab
+    command:
+      - "postgres"
+      - "-c"
+      - "statement_timeout=2000"
+      - "-c"
+      - "idle_in_transaction_session_timeout=5000"
+      - "-c"
+      - "log_statement=none"
+      - "-c"
+      - "max_connections=50"
+    volumes:
+      - sandbox-pg-data:/var/lib/postgresql/data
+    networks: [sqlab]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sqlab -d sqlab"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  sandbox-mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: sqlabroot
+      MYSQL_DATABASE: sqlab
+      MYSQL_USER: sqlab
+      MYSQL_PASSWORD: sqlab
+    command:
+      - "mysqld"
+      - "--default-authentication-plugin=mysql_native_password"
+      - "--max-execution-time=2000"
+      - "--max-connections=50"
+    volumes:
+      - sandbox-mysql-data:/var/lib/mysql
+    networks: [sqlab]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -psqlabroot || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  ctf-vulnerable-bank:
+    build: ./ctf-targets/vulnerable-bank
+    environment:
+      DB_HOST: ctf-db
+      DB_USER: bank
+      DB_PASS: bank
+      DB_NAME: bank
+      SQLAB_FLAG: sqli_or_1_eq_1_bypass
+    depends_on:
+      ctf-db:
+        condition: service_healthy
+    ports:
+      - "${CTF_BANK_PORT:-8088}:80"
+    networks: [sqlab-ctf]
+    restart: unless-stopped
+
+  ctf-vulnshop:
+    build: ./ctf-targets/vulnshop
+    environment:
+      DB_HOST: ctf-shop-db
+      DB_USER: shop
+      DB_PASS: shop
+      DB_NAME: shop
+    depends_on:
+      ctf-shop-db:
+        condition: service_healthy
+    ports:
+      - "${CTF_SHOP_PORT:-8089}:80"
+    networks: [sqlab-ctf]
+    restart: unless-stopped
+
+  ctf-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ctfroot
+      MYSQL_DATABASE: bank
+      MYSQL_USER: bank
+      MYSQL_PASSWORD: bank
+    command: ["mysqld", "--default-authentication-plugin=mysql_native_password"]
+    volumes:
+      - ctf-db-data:/var/lib/mysql
+    networks: [sqlab-ctf]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -pctfroot || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ctf-shop-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: shoproot
+      MYSQL_DATABASE: shop
+      MYSQL_USER: shop
+      MYSQL_PASSWORD: shop
+    command: ["mysqld", "--default-authentication-plugin=mysql_native_password"]
+    volumes:
+      - ctf-shop-db-data:/var/lib/mysql
+    networks: [sqlab-ctf]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -pshoproot || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  sqlab-data:
+  sandbox-pg-data:
+  sandbox-mysql-data:
+  ctf-db-data:
+  ctf-shop-db-data:
+
+networks:
+  sqlab:
+    driver: bridge
+  sqlab-ctf:
+    driver: bridge

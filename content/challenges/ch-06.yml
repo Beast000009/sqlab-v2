@@ -1,0 +1,45 @@
+id: ch-6
+title: Most Expensive Per Category
+difficulty: hard
+topic: Subqueries
+tables: [products]
+solvedBy: 891
+description: |
+  For each product <code>category</code>, find the product with the highest <code>price</code>. Return <code>category</code>, <code>name</code>, <code>price</code>.
+hint: Use a correlated subquery or DISTINCT ON / window function.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT p.category, p.name, p.price
+  FROM products p
+  WHERE p.price = (
+    SELECT MAX(p2.price) FROM products p2 WHERE p2.category = p.category
+  )
+  ORDER BY p.category;
+successMsg: Top product per category.
+validate:
+  row_count_min: 3
+  required_columns: [category, name, price]
+
+editorial: |
+  ## Approach
+  Correlated subquery filters each product against the max price *in its own category*.
+  
+  ```sql
+  SELECT p.category, p.name, p.price
+  FROM products p
+  WHERE p.price = (SELECT MAX(p2.price) FROM products p2 WHERE p2.category = p.category)
+  ORDER BY p.category;
+  ```
+  
+  ## Alternative — window function
+  ```sql
+  WITH ranked AS (
+    SELECT category, name, price, RANK() OVER (PARTITION BY category ORDER BY price DESC) AS rk
+    FROM products
+  )
+  SELECT category, name, price FROM ranked WHERE rk = 1;
+  ```
+  
+  ## Why
+  Window often outperforms correlated subqueries on large data — one scan vs N.

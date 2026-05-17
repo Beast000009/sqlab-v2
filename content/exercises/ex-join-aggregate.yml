@@ -1,0 +1,39 @@
+id: ex-join-aggregate
+title: Revenue by Category
+difficulty: medium
+topic: JOIN + Aggregate
+tables: [products, orders]
+description: |
+  <p>Calculate total revenue per product <code>category</code>.</p>
+  <p>Return <code>category</code> and <code>revenue</code> (sum of <code>orders.total</code>), sorted by revenue descending.</p>
+hint: |
+  <code>JOIN products p ON o.product_id = p.id</code>, <code>GROUP BY p.category</code>, then <code>SUM(o.total)</code>.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT p.category, SUM(o.total) AS revenue
+  FROM orders o
+  JOIN products p ON o.product_id = p.id
+  GROUP BY p.category
+  ORDER BY revenue DESC;
+successMsg: Revenue by category computed!
+validate:
+  row_count_min: 1
+  required_columns: [category, revenue]
+
+editorial: |
+  ## Approach
+  JOIN brings rows together; GROUP BY collapses; SUM aggregates.
+  
+  ```sql
+  SELECT p.category, SUM(o.total) AS revenue
+  FROM orders o JOIN products p ON o.product_id = p.id
+  GROUP BY p.category
+  ORDER BY revenue DESC;
+  ```
+  
+  ## Why
+  The classic "fan-out then collapse" pattern. The JOIN multiplies rows; GROUP BY brings them back to one row per group.
+  
+  ## Common mistakes
+  - Double-counting after multi-table joins. Use `SUM(DISTINCT order_id * total)` or restructure as a CTE if you joined more tables than you needed.

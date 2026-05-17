@@ -1,0 +1,31 @@
+id: ex-limit
+title: Top 3 Earners
+difficulty: easy
+topic: LIMIT
+tables: [employees]
+description: |
+  <p>Show only the <strong>top 3 highest-paid</strong> employees. Return <code>name</code> and <code>salary</code>, sorted by salary descending.</p>
+hint: Append <code>LIMIT 3</code> to your sorted query.
+starterCode: |
+  SELECT name, salary FROM employees
+  ORDER BY salary DESC
+solution: SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 3;
+successMsg: Top 3 earners listed!
+validate:
+  row_count: 3
+  required_columns: [name, salary]
+  descending_numeric: salary
+
+editorial: |
+  ## Approach
+  Sort first, then `LIMIT N` keeps the first N rows.
+  
+  ```sql
+  SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 3;
+  ```
+  
+  ## Why
+  `LIMIT` is applied last in query execution (after sort). Combine with `OFFSET` for pagination, though offset gets slow for large pages — prefer keyset pagination (`WHERE id > last_seen_id`).
+  
+  ## Common mistakes
+  - `LIMIT 3` without `ORDER BY` — returns *some* 3 rows, not the top 3.

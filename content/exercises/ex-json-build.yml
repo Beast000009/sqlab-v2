@@ -1,0 +1,36 @@
+id: ex-json-build
+title: Build a JSON Document Per Row
+difficulty: medium
+topic: JSON
+tables: [employees, departments]
+description: |
+  <p>For each employee, build a JSON object with keys <code>name</code>, <code>department</code>, and <code>salary</code>.</p>
+  <p>Return a single column <code>profile</code>. Use <code>json_build_object</code>.</p>
+hint: <code>json_build_object('name', e.name, 'department', d.name, 'salary', e.salary)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT json_build_object('name', e.name, 'department', d.name, 'salary', e.salary) AS profile
+  FROM employees e JOIN departments d ON e.dept_id = d.id
+  ORDER BY e.id;
+successMsg: JSON document built!
+validate:
+  row_count: 7
+  required_columns: [profile]
+
+editorial: |
+  ## Approach
+  `json_build_object(key1, val1, key2, val2, ...)` builds a JSON object inline.
+  
+  ```sql
+  SELECT json_build_object('name', e.name, 'department', d.name, 'salary', e.salary) AS profile
+  FROM employees e JOIN departments d ON e.dept_id = d.id
+  ORDER BY e.id;
+  ```
+  
+  ## Why
+  Lets the database shape your API response. Often faster than building the JSON in application code, especially when the app needs to issue many small queries otherwise.
+  
+  ## Variants
+  - `jsonb_build_object` — binary JSON; slightly slower to build, much faster to index/query.
+  - `to_jsonb(row)` — converts a row to a JSON object using column names as keys.

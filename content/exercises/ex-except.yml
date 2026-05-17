@@ -1,0 +1,27 @@
+id: ex-except
+title: Products never ordered (EXCEPT)
+difficulty: medium
+topic: EXCEPT
+tables: [products, orders]
+description: |
+  <p>Return product <code>id</code>s that have never been ordered. Use the <code>EXCEPT</code> set operator.</p>
+  <p>Sort by id ascending.</p>
+hint: <code>SELECT id FROM products EXCEPT SELECT product_id FROM orders</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT id FROM products
+  EXCEPT
+  SELECT product_id FROM orders
+  ORDER BY id;
+successMsg: Set difference applied.
+validate:
+  required_columns: [id]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT id FROM products EXCEPT SELECT product_id FROM orders ORDER BY id;
+  ```
+
+  ## Why
+  `EXCEPT` returns rows in the left set that are not in the right set. Dedupes by default; use `EXCEPT ALL` to keep duplicates.

@@ -1,0 +1,31 @@
+id: ex-between
+title: Salary BETWEEN range
+difficulty: easy
+topic: WHERE / BETWEEN
+tables: [employees]
+description: |
+  <p>Find employees whose <code>salary</code> is <strong>between $75,000 and $95,000</strong> (inclusive both ends).</p>
+  <p>Return <code>name</code> and <code>salary</code> ordered by salary ascending.</p>
+hint: <code>WHERE salary BETWEEN 75000 AND 95000</code>
+starterCode: |
+  SELECT name, salary FROM employees
+  WHERE 
+solution: |
+  SELECT name, salary FROM employees
+  WHERE salary BETWEEN 75000 AND 95000
+  ORDER BY salary;
+successMsg: BETWEEN range mastered.
+validate:
+  row_count_min: 1
+  required_columns: [name, salary]
+  ascending_numeric: salary
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, salary FROM employees
+  WHERE salary BETWEEN 75000 AND 95000
+  ORDER BY salary;
+  ```
+
+  ## Why
+  `BETWEEN a AND b` is equivalent to `>= a AND <= b` — inclusive both sides. More readable for ranges.

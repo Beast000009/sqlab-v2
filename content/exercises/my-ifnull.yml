@@ -1,0 +1,26 @@
+id: my-ifnull
+title: IFNULL (MySQL)
+difficulty: easy
+topic: NULL handling (MySQL)
+tables: [employees]
+dialect: mysql
+description: |
+  <p>MySQL has <code>IFNULL(expr, fallback)</code> — two-arg version of COALESCE.</p>
+  <p>Return <code>name</code> and <code>boss</code> column: the manager_id, or <code>0</code> if NULL.</p>
+hint: <code>IFNULL(manager_id, 0)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, IFNULL(manager_id, 0) AS boss FROM employees ORDER BY id;
+successMsg: IFNULL substituted.
+validate:
+  row_count: 7
+  required_columns: [name, boss]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, IFNULL(manager_id, 0) AS boss FROM employees ORDER BY id;
+  ```
+
+  ## Why
+  `IFNULL(a, b)` is MySQL's 2-arg version of COALESCE. For >2 args, fall back to COALESCE (also MySQL-supported).

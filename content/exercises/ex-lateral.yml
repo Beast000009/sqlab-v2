@@ -1,0 +1,41 @@
+id: ex-lateral
+title: LATERAL — last order per user
+difficulty: hard
+topic: LATERAL
+tables: [users, orders]
+description: |
+  <p>For each user, return their most recent order (by <code>created_at</code>).</p>
+  <p>Columns: <code>username</code>, <code>last_order_id</code>, <code>last_total</code>. Users with no orders should appear with NULLs.</p>
+  <p>Use <code>LEFT JOIN LATERAL</code>.</p>
+hint: |
+  <code>LEFT JOIN LATERAL (SELECT id, total FROM orders WHERE user_id=u.id ORDER BY created_at DESC LIMIT 1) o ON true</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT u.username,
+         o.id    AS last_order_id,
+         o.total AS last_total
+  FROM users u
+  LEFT JOIN LATERAL (
+    SELECT id, total FROM orders WHERE user_id = u.id
+    ORDER BY created_at DESC LIMIT 1
+  ) o ON TRUE
+  ORDER BY u.username;
+successMsg: LATERAL join mastered.
+validate:
+  row_count: 4
+  required_columns: [username, last_order_id, last_total]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT u.username, o.id AS last_order_id, o.total AS last_total
+  FROM users u
+  LEFT JOIN LATERAL (
+    SELECT id, total FROM orders WHERE user_id = u.id
+    ORDER BY created_at DESC LIMIT 1
+  ) o ON TRUE
+  ORDER BY u.username;
+  ```
+
+  ## Why
+  LATERAL lets the right side reference columns from the left — like a correlated subquery, but in JOIN position. Perfect for "top N per group" with N=1.

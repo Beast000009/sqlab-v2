@@ -1,0 +1,28 @@
+id: ex-truncate-numeric
+title: Round to nearest thousand
+difficulty: easy
+topic: Numeric truncation
+tables: [employees]
+description: |
+  <p>For each employee, show <code>name</code> and their salary <strong>rounded down to the nearest thousand</strong> as <code>salary_k</code>.</p>
+  <p>Sort by salary_k descending.</p>
+hint: <code>(salary / 1000) * 1000</code> or <code>FLOOR(salary::numeric / 1000) * 1000</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, (salary / 1000) * 1000 AS salary_k
+  FROM employees ORDER BY salary_k DESC, name;
+successMsg: Rounded to nearest thousand.
+validate:
+  row_count: 7
+  required_columns: [name, salary_k]
+  descending_numeric: salary_k
+editorial: |
+  ## Approach
+  ```sql
+  SELECT name, (salary / 1000) * 1000 AS salary_k
+  FROM employees ORDER BY salary_k DESC, name;
+  ```
+
+  ## Why
+  Integer division in Postgres truncates toward zero — `(95000/1000)*1000 = 95000`. For negative numbers or fractional inputs use `FLOOR`.

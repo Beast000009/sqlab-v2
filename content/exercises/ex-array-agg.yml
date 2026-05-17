@@ -1,0 +1,38 @@
+id: ex-array-agg
+title: Employees Per Department (array_agg)
+difficulty: medium
+topic: Arrays
+tables: [employees, departments]
+description: |
+  <p>For each department return the <code>department</code> name and an <strong>array</strong> of employee names sorted alphabetically.</p>
+  <p>Use <code>array_agg(... ORDER BY ...)</code>.</p>
+hint: <code>array_agg(e.name ORDER BY e.name) AS members</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT d.name AS department, array_agg(e.name ORDER BY e.name) AS members
+  FROM departments d
+  JOIN employees e ON e.dept_id = d.id
+  GROUP BY d.name
+  ORDER BY d.name;
+successMsg: Array aggregation mastered.
+validate:
+  row_count: 3
+  required_columns: [department, members]
+
+editorial: |
+  ## Approach
+  `array_agg(expr ORDER BY expr)` collects values into a Postgres array.
+  
+  ```sql
+  SELECT d.name AS department, array_agg(e.name ORDER BY e.name) AS members
+  FROM departments d JOIN employees e ON e.dept_id = d.id
+  GROUP BY d.name ORDER BY d.name;
+  ```
+  
+  ## Why
+  Array aggregation lets you collapse one-to-many into a single column. Useful for tags, member lists, audit trails.
+  
+  ## Common mistakes
+  - `array_agg(name)` without ORDER BY — order is non-deterministic.
+  - Returning arrays to the application: drivers usually map to lists, but verify your client's behavior.

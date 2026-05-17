@@ -1,0 +1,19 @@
+id: s-3-3
+title: Least privilege & WAF
+track: SQL Security
+readTime: 4 min read
+sections:
+  - { type: intro, text: "Even with perfect parameterization, things can go wrong elsewhere (third-party libraries, legacy code paths, ORM escape hatches). Two more layers blunt the impact when injection does slip through." }
+  - { type: heading, text: "Least-privilege database user" }
+  - { type: text, text: "The application's DB account should have <strong>the minimum permissions</strong> needed to function. A read-only catalog feature should connect with a SELECT-only role. A write-only logger should not have SELECT on user passwords." }
+  - { type: code, label: "Postgres example", content: "CREATE ROLE app_read LOGIN PASSWORD '...';\nGRANT CONNECT ON DATABASE prod TO app_read;\nGRANT USAGE ON SCHEMA public TO app_read;\nGRANT SELECT ON ALL TABLES IN SCHEMA public TO app_read;\nREVOKE INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public FROM app_read;" }
+  - { type: heading, text: "Web Application Firewall (WAF)" }
+  - { type: text, text: "A WAF inspects HTTP requests and rejects obvious payloads before they hit your app. Modern WAFs (Cloudflare, AWS WAF, ModSecurity) ship with managed SQLi rules out of the box." }
+  - { type: tip, text: "A WAF is <strong>defense in depth</strong>, not a substitute for safe coding. WAFs can be bypassed with creative encoding. Parameterize first; WAF second." }
+  - { type: heading, text: "Logging and alerting" }
+  - { type: list, items: [
+      "Log every authentication failure with source IP and payload hash.",
+      "Alert on bursts of failures from one IP (likely a brute-forcer or scanner).",
+      "Alert on unusual SQL error messages — they often precede a successful exploit.",
+      "Never log <em>actual</em> credentials or PII to plaintext logs.",
+    ] }

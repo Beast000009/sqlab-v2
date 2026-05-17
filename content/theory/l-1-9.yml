@@ -1,0 +1,13 @@
+id: l-1-9
+title: NULL semantics
+track: SQL Fundamentals
+readTime: 4 min read
+sections:
+  - { type: intro, text: "NULL means 'unknown'. It is <strong>not</strong> the same as 0, empty string, or false. Once you understand NULL, half of SQL's strange edge cases stop being strange." }
+  - { type: heading, text: "Comparisons with NULL" }
+  - { type: code, label: "Wrong way", content: "SELECT * FROM employees WHERE manager_id = NULL;  -- returns 0 rows ALWAYS" }
+  - { type: text, text: "Any comparison with NULL returns NULL (not TRUE or FALSE). Since WHERE keeps only TRUE rows, the query returns zero rows even when manager_id IS in fact null." }
+  - { type: code, label: "Right way", content: "SELECT * FROM employees WHERE manager_id IS NULL;\nSELECT * FROM employees WHERE manager_id IS NOT NULL;" }
+  - { type: heading, text: "NULL in aggregates" }
+  - { type: text, text: "<code>COUNT(*)</code> counts all rows. <code>COUNT(col)</code> ignores rows where col is NULL. <code>SUM(col)</code>, <code>AVG(col)</code>, <code>MAX/MIN(col)</code> all ignore NULLs in their input." }
+  - { type: tip, text: "<code>COALESCE(col, fallback)</code> returns the first non-null argument. Useful for replacing NULLs in output: <code>SELECT COALESCE(manager_id, -1) FROM employees</code>." }

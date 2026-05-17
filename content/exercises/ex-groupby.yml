@@ -1,0 +1,40 @@
+id: ex-groupby
+title: Headcount by Department
+difficulty: easy
+topic: GROUP BY
+tables: [employees, departments]
+description: |
+  <p>The executive team wants headcount by department.</p>
+  <p>Return <code>department name</code> and <code>headcount</code> (count of employees). Join the two tables.</p>
+hint: |
+  <code>JOIN departments d ON e.dept_id = d.id</code>, then <code>GROUP BY d.name</code> with <code>COUNT(*) AS headcount</code>.
+starterCode: |
+  SELECT d.name AS department, COUNT(*)::INT AS headcount
+  FROM employees e
+solution: |
+  SELECT d.name AS department, COUNT(*)::INT AS headcount
+  FROM employees e
+  JOIN departments d ON e.dept_id = d.id
+  GROUP BY d.name
+  ORDER BY d.name;
+successMsg: 3 departments counted!
+validate:
+  row_count: 3
+  required_columns: [department, headcount]
+
+editorial: |
+  ## Approach
+  JOIN, then GROUP BY the department name and COUNT.
+  
+  ```sql
+  SELECT d.name AS department, COUNT(*)::INT AS headcount
+  FROM employees e JOIN departments d ON e.dept_id = d.id
+  GROUP BY d.name ORDER BY d.name;
+  ```
+  
+  ## Why
+  GROUP BY collapses rows that share a key into a single output row. Every column in SELECT must be either in GROUP BY or inside an aggregate.
+  
+  ## Common mistakes
+  - Selecting an ungrouped, non-aggregated column → Postgres errors with "must appear in the GROUP BY clause".
+  - Counting on the join side: `COUNT(d.id)` and `COUNT(*)` are the same here, but `COUNT(e.id)` after a LEFT JOIN gives a different answer than `COUNT(*)`.

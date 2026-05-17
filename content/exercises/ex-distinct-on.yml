@@ -1,0 +1,37 @@
+id: ex-distinct-on
+title: One Row Per Department (DISTINCT ON)
+difficulty: medium
+topic: Postgres extensions
+tables: [employees]
+description: |
+  <p>Postgres-specific <code>DISTINCT ON</code> returns the first row per group as defined by an ORDER BY.</p>
+  <p>Return the highest-paid employee in each department: <code>dept_id</code>, <code>name</code>, <code>salary</code>.</p>
+hint: <code>SELECT DISTINCT ON (dept_id) dept_id, name, salary FROM employees ORDER BY dept_id, salary DESC</code>
+starterCode: |
+  SELECT DISTINCT ON (dept_id) dept_id, name, salary
+  FROM employees
+  ORDER BY 
+solution: |
+  SELECT DISTINCT ON (dept_id) dept_id, name, salary
+  FROM employees
+  ORDER BY dept_id, salary DESC;
+successMsg: DISTINCT ON — one row per partition.
+validate:
+  row_count: 3
+  required_columns: [dept_id, name, salary]
+
+editorial: |
+  ## Approach
+  `DISTINCT ON (col)` keeps the first row per `col` value, as defined by `ORDER BY`.
+  
+  ```sql
+  SELECT DISTINCT ON (dept_id) dept_id, name, salary
+  FROM employees
+  ORDER BY dept_id, salary DESC;
+  ```
+  
+  ## Why
+  Postgres-specific. Equivalent to `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...) = 1` but more concise.
+  
+  ## Common mistakes
+  - The leading ORDER BY columns must match the DISTINCT ON columns; otherwise the result is non-deterministic.

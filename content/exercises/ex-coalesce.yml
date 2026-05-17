@@ -1,0 +1,32 @@
+id: ex-coalesce
+title: Fill NULLs with COALESCE
+difficulty: easy
+topic: NULL handling
+tables: [employees]
+description: |
+  <p>Return each employee's <code>name</code> and their <code>manager_id</code>, with NULL managers replaced by <code>-1</code>.</p>
+hint: <code>COALESCE(manager_id, -1)</code> returns the first non-null arg.
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, COALESCE(manager_id, -1)::INT AS manager_id FROM employees ORDER BY id;
+successMsg: COALESCE applied!
+validate:
+  row_count: 7
+  required_columns: [name, manager_id]
+
+editorial: |
+  ## Approach
+  `COALESCE(col, fallback)` returns the first non-null argument.
+  
+  ```sql
+  SELECT name, COALESCE(manager_id, -1)::INT AS manager_id
+  FROM employees ORDER BY id;
+  ```
+  
+  ## Why
+  NULL propagation can hide real values in reports. COALESCE makes the absence explicit.
+  
+  ## Variants
+  - `NULLIF(a, b)` returns NULL if `a = b`, else `a`. Inverse of COALESCE.
+  - `COALESCE(a, b, c, ...)` chains — useful for "first match wins" fallback chains.

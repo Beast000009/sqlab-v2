@@ -1,0 +1,33 @@
+id: ex-percentile
+title: Median Salary (percentile_cont)
+difficulty: hard
+topic: Statistics
+tables: [employees]
+description: |
+  <p>Compute the <strong>median</strong> salary using <code>percentile_cont</code>.</p>
+  <p>Return one row: <code>median_salary</code>.</p>
+hint: <code>percentile_cont(0.5) WITHIN GROUP (ORDER BY salary)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY salary)::NUMERIC AS median_salary FROM employees;
+successMsg: Median computed.
+validate:
+  row_count: 1
+  required_columns: [median_salary]
+
+editorial: |
+  ## Approach
+  `percentile_cont(0.5) WITHIN GROUP (ORDER BY col)` returns the median (linearly interpolated).
+  
+  ```sql
+  SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY salary)::NUMERIC AS median_salary
+  FROM employees;
+  ```
+  
+  ## Why
+  SQL has no built-in MEDIAN; percentile_cont with 0.5 is the canonical approximation.
+  
+  ## Variants
+  - `percentile_disc(0.5)` returns an actual row value, not interpolated.
+  - Pass an array: `percentile_cont(ARRAY[0.25, 0.5, 0.75])` returns quartiles.

@@ -1,0 +1,30 @@
+id: ex-union-types
+title: All distinct categories
+difficulty: medium
+topic: UNION dedup
+tables: [products]
+description: |
+  <p>Return distinct product <code>category</code> values plus the literal <code>'Uncategorized'</code> sentinel, sorted alphabetically.</p>
+hint: <code>SELECT DISTINCT category FROM products UNION SELECT 'Uncategorized'</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT DISTINCT category FROM products
+  UNION
+  SELECT 'Uncategorized'
+  ORDER BY category;
+successMsg: UNION dedup applied.
+validate:
+  row_count_min: 4
+  required_columns: [category]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT DISTINCT category FROM products
+  UNION
+  SELECT 'Uncategorized'
+  ORDER BY category;
+  ```
+
+  ## Why
+  `UNION` (without ALL) dedupes — costs an extra sort. Use only when you need uniqueness across all branches.

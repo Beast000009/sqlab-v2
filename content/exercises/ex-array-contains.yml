@@ -1,0 +1,25 @@
+id: ex-array-contains
+title: Array contains check
+difficulty: medium
+topic: Arrays
+tables: []
+description: |
+  <p>Build an array of integers <code>{1, 2, 3, 5}</code> and check whether it contains <code>3</code>.</p>
+  <p>Return one row, column <code>has_three</code> = true.</p>
+hint: <code>3 = ANY(ARRAY[1,2,3,5])</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT 3 = ANY(ARRAY[1,2,3,5]) AS has_three;
+successMsg: ANY(array) checked.
+validate:
+  row_count: 1
+  required_columns: [has_three]
+editorial: |
+  ## Approach
+  ```sql
+  SELECT 3 = ANY(ARRAY[1,2,3,5]) AS has_three;
+  ```
+
+  ## Why
+  `ANY` is the array equivalent of `IN`. For text arrays, `'x' = ANY(tags)` is a common pattern.

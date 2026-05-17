@@ -1,0 +1,37 @@
+id: ex-string-agg
+title: Comma-Separated Members
+difficulty: medium
+topic: String aggregation
+tables: [employees, departments]
+description: |
+  <p>For each department, return a comma-separated string of employee names (alphabetical).</p>
+  <p>Columns: <code>department</code>, <code>members</code>.</p>
+hint: <code>string_agg(e.name, ', ' ORDER BY e.name) AS members</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT d.name AS department, string_agg(e.name, ', ' ORDER BY e.name) AS members
+  FROM departments d
+  JOIN employees e ON e.dept_id = d.id
+  GROUP BY d.name
+  ORDER BY d.name;
+successMsg: string_agg ftw!
+validate:
+  row_count: 3
+  required_columns: [department, members]
+
+editorial: |
+  ## Approach
+  `string_agg(col, sep ORDER BY col)` concatenates values with a separator.
+  
+  ```sql
+  SELECT d.name AS department, string_agg(e.name, ', ' ORDER BY e.name) AS members
+  FROM departments d JOIN employees e ON e.dept_id = d.id
+  GROUP BY d.name ORDER BY d.name;
+  ```
+  
+  ## Why
+  The text equivalent of `array_agg`. Equivalent in MySQL: `GROUP_CONCAT`.
+  
+  ## Pitfalls
+  - For very large groups, the concatenated string can hit memory limits. Stream via array_agg + later flattening if needed.

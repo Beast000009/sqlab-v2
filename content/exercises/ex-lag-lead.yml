@@ -1,0 +1,36 @@
+id: ex-lag-lead
+title: Salary Differential to Predecessor
+difficulty: hard
+topic: Window Functions (LAG)
+tables: [employees]
+description: |
+  <p>For each employee (ordered by hire_date ASC), compute the salary difference between them and the previous hire using <code>LAG</code>.</p>
+  <p>Columns: <code>name</code>, <code>hire_date</code>, <code>salary</code>, <code>diff_from_prev</code> (NULL for the first row).</p>
+hint: <code>salary - LAG(salary) OVER (ORDER BY hire_date)</code>
+starterCode: |
+  SELECT 
+solution: |
+  SELECT name, hire_date, salary,
+         salary - LAG(salary) OVER (ORDER BY hire_date) AS diff_from_prev
+  FROM employees
+  ORDER BY hire_date;
+successMsg: LAG comparison computed!
+validate:
+  row_count: 7
+  required_columns: [name, hire_date, salary, diff_from_prev]
+
+editorial: |
+  ## Approach
+  `LAG(col) OVER (ORDER BY x)` returns `col` from the previous row in `x` order.
+  
+  ```sql
+  SELECT name, hire_date, salary,
+         salary - LAG(salary) OVER (ORDER BY hire_date) AS diff_from_prev
+  FROM employees ORDER BY hire_date;
+  ```
+  
+  ## Why
+  LAG / LEAD avoid self-joins for "previous / next row" comparisons. Essential for time-series analytics.
+  
+  ## Common mistakes
+  - First row's LAG is NULL — diff_from_prev is NULL there. Wrap with `COALESCE(diff_from_prev, 0)` if you want zero.

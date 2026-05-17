@@ -1,0 +1,171 @@
+# SQLab Curriculum — synthesized from SQLBolt, LeetCode SQL 50, PostgreSQL Tutorial,
+# Mode Analytics, and PortSwigger Web Security Academy.
+
+tracks:
+  - id: sql
+    title: SQL Fundamentals
+    subtitle: From SELECT to advanced analytics
+    accent: "#388bfd"
+    modules:
+      - id: m1
+        title: Foundations — SELECT, projection, filtering
+        lessons:
+          - { id: l-1-1, title: "What is SQL?",            type: theory }
+          - { id: l-1-2, title: "Your First SELECT",       type: exercise, difficulty: easy,   exerciseId: ex-select-all }
+          - { id: l-1-3, title: "Projection — pick columns", type: exercise, difficulty: easy, exerciseId: ex-project-columns }
+          - { id: l-1-4, title: "DISTINCT — remove duplicates", type: exercise, difficulty: easy, exerciseId: ex-distinct }
+          - { id: l-1-5, title: "Filtering with WHERE",    type: exercise, difficulty: easy,   exerciseId: ex-where }
+          - { id: l-1-6, title: "IN / BETWEEN / LIKE",     type: exercise, difficulty: easy,   exerciseId: ex-in-like }
+          - { id: l-1-7, title: "Sorting with ORDER BY",   type: exercise, difficulty: easy,   exerciseId: ex-orderby }
+          - { id: l-1-8, title: "LIMIT and OFFSET",        type: exercise, difficulty: easy,   exerciseId: ex-limit }
+          - { id: l-1-9, title: "NULL semantics",          type: theory }
+          - { id: l-1-10, title: "IS NULL filtering",      type: exercise, difficulty: easy,   exerciseId: ex-null }
+      - id: m2
+        title: Aggregation
+        lessons:
+          - { id: l-2-1, title: "Aggregate Functions",     type: theory }
+          - { id: l-2-2, title: "COUNT, SUM, AVG, MAX, MIN", type: exercise, difficulty: easy, exerciseId: ex-aggregates }
+          - { id: l-2-3, title: "GROUP BY",                type: exercise, difficulty: easy,   exerciseId: ex-groupby }
+          - { id: l-2-4, title: "GROUP BY multiple columns", type: exercise, difficulty: medium, exerciseId: ex-groupby-multi }
+          - { id: l-2-5, title: "HAVING vs WHERE",         type: exercise, difficulty: medium, exerciseId: ex-having }
+          - { id: l-2-6, title: "COUNT DISTINCT",          type: exercise, difficulty: medium, exerciseId: ex-count-distinct }
+      - id: m3
+        title: Joining Tables
+        lessons:
+          - { id: l-3-1, title: "Understanding JOINs",     type: theory }
+          - { id: l-3-2, title: "INNER JOIN",              type: exercise, difficulty: medium, exerciseId: ex-join }
+          - { id: l-3-3, title: "LEFT JOIN — find missing", type: exercise, difficulty: medium, exerciseId: ex-left-join }
+          - { id: l-3-4, title: "Multi-table JOIN",        type: exercise, difficulty: medium, exerciseId: ex-multi-join }
+          - { id: l-3-5, title: "Self JOIN — manager hierarchy", type: exercise, difficulty: medium, exerciseId: ex-self-join }
+          - { id: l-3-6, title: "JOIN with aggregate",     type: exercise, difficulty: medium, exerciseId: ex-join-aggregate }
+      - id: m4
+        title: Conditional logic, sets, strings
+        lessons:
+          - { id: l-4-1, title: "CASE expressions",        type: theory }
+          - { id: l-4-2, title: "Conditional aggregation", type: exercise, difficulty: medium, exerciseId: ex-case-agg }
+          - { id: l-4-3, title: "UNION and EXCEPT",        type: exercise, difficulty: medium, exerciseId: ex-union }
+          - { id: l-4-4, title: "String functions",        type: exercise, difficulty: medium, exerciseId: ex-strings }
+          - { id: l-4-5, title: "Date functions",          type: exercise, difficulty: medium, exerciseId: ex-dates }
+      - id: m5
+        title: Subqueries
+        lessons:
+          - { id: l-5-1, title: "Subquery patterns",       type: theory }
+          - { id: l-5-2, title: "Scalar subquery — above average", type: exercise, difficulty: hard, exerciseId: ex-subquery }
+          - { id: l-5-3, title: "EXISTS subquery",         type: exercise, difficulty: hard, exerciseId: ex-exists }
+          - { id: l-5-4, title: "Correlated — Nth highest", type: exercise, difficulty: hard, exerciseId: ex-correlated }
+      - id: m6
+        title: Window functions
+        lessons:
+          - { id: l-6-1, title: "Window Functions",        type: theory }
+          - { id: l-6-2, title: "RANK by department salary", type: exercise, difficulty: hard, exerciseId: ex-window }
+          - { id: l-6-3, title: "ROW_NUMBER — top N per group", type: exercise, difficulty: hard, exerciseId: ex-topn }
+          - { id: l-6-4, title: "LAG / LEAD comparisons",  type: exercise, difficulty: hard, exerciseId: ex-lag-lead }
+          - { id: l-6-5, title: "Running total",           type: exercise, difficulty: hard, exerciseId: ex-running-total }
+      - id: m7
+        title: CTEs and recursion
+        lessons:
+          - { id: l-7-1, title: "Common Table Expressions", type: theory }
+          - { id: l-7-2, title: "CTE pipeline",            type: exercise, difficulty: hard, exerciseId: ex-cte-pipeline }
+          - { id: l-7-3, title: "Recursive CTE — org chart", type: exercise, difficulty: hard, exerciseId: ex-recursive-cte }
+          - { id: l-7-4, title: "Direct + indirect reports", type: exercise, difficulty: hard, exerciseId: ex-cte-employee-tree }
+      - id: m8
+        title: Postgres extensions
+        lessons:
+          - { id: l-8-1, title: "DISTINCT ON",             type: exercise, difficulty: medium, exerciseId: ex-distinct-on }
+          - { id: l-8-2, title: "FILTER vs CASE",          type: exercise, difficulty: medium, exerciseId: ex-filter-clause }
+          - { id: l-8-3, title: "array_agg",               type: exercise, difficulty: medium, exerciseId: ex-array-agg }
+          - { id: l-8-4, title: "string_agg",              type: exercise, difficulty: medium, exerciseId: ex-string-agg }
+          - { id: l-8-5, title: "Median (percentile_cont)", type: exercise, difficulty: hard, exerciseId: ex-percentile }
+          - { id: l-8-6, title: "Pivot via FILTER",        type: exercise, difficulty: hard, exerciseId: ex-pivot }
+          - { id: l-8-7, title: "JSON document builder",   type: exercise, difficulty: medium, exerciseId: ex-json-build }
+          - { id: l-8-8, title: "COALESCE for NULLs",      type: exercise, difficulty: easy,   exerciseId: ex-coalesce }
+          - { id: l-8-9, title: "Conditional ranking",     type: exercise, difficulty: hard, exerciseId: ex-conditional-rank }
+      - id: m9
+        title: DML & DDL
+        lessons:
+          - { id: l-9-1, title: "INSERT a department",     type: exercise, difficulty: easy,   exerciseId: ex-dml-insert }
+          - { id: l-9-2, title: "UPDATE with WHERE",       type: exercise, difficulty: medium, exerciseId: ex-dml-update }
+          - { id: l-9-3, title: "CREATE TABLE",            type: exercise, difficulty: medium, exerciseId: ex-ddl-create }
+      - id: m10
+        title: Performance
+        lessons:
+          - { id: l-10-1, title: "Reading EXPLAIN plans", type: exercise, difficulty: hard, exerciseId: ex-perf-index-explain }
+      - id: m11
+        title: More filtering
+        lessons:
+          - { id: l-11-1, title: "BETWEEN range",            type: exercise, difficulty: easy,   exerciseId: ex-between }
+          - { id: l-11-2, title: "NOT IN",                   type: exercise, difficulty: easy,   exerciseId: ex-not-in }
+          - { id: l-11-3, title: "NOT EXISTS — no orders",   type: exercise, difficulty: medium, exerciseId: ex-not-exists }
+      - id: m12
+        title: Dates & strings
+        lessons:
+          - { id: l-12-1, title: "Tenure with AGE",          type: exercise, difficulty: medium, exerciseId: ex-date-arithmetic }
+          - { id: l-12-2, title: "DATE_TRUNC monthly",       type: exercise, difficulty: medium, exerciseId: ex-date-trunc }
+          - { id: l-12-3, title: "Regex match (~*)",         type: exercise, difficulty: medium, exerciseId: ex-regex }
+          - { id: l-12-4, title: "LENGTH / CHAR_LENGTH",     type: exercise, difficulty: easy,   exerciseId: ex-string-length }
+          - { id: l-12-5, title: "UPPER / LOWER",            type: exercise, difficulty: easy,   exerciseId: ex-upper-lower }
+          - { id: l-12-6, title: "POSITION",                 type: exercise, difficulty: easy,   exerciseId: ex-position }
+          - { id: l-12-7, title: "TRIM + LPAD",              type: exercise, difficulty: easy,   exerciseId: ex-trim-pad }
+      - id: m13
+        title: Conditional logic + COALESCE
+        lessons:
+          - { id: l-13-1, title: "COALESCE fallback label",  type: exercise, difficulty: easy,   exerciseId: ex-coalesce-default }
+          - { id: l-13-2, title: "CASE buckets",             type: exercise, difficulty: medium, exerciseId: ex-case-bucket }
+      - id: m14
+        title: Set operations
+        lessons:
+          - { id: l-14-1, title: "UNION dedup",              type: exercise, difficulty: medium, exerciseId: ex-union-types }
+          - { id: l-14-2, title: "EXCEPT",                   type: exercise, difficulty: medium, exerciseId: ex-except }
+          - { id: l-14-3, title: "INTERSECT",                type: exercise, difficulty: medium, exerciseId: ex-intersect }
+      - id: m15
+        title: Aggregate tricks
+        lessons:
+          - { id: l-15-1, title: "HAVING COUNT ≥ N",         type: exercise, difficulty: medium, exerciseId: ex-having-count }
+          - { id: l-15-2, title: "ROLLUP subtotals",         type: exercise, difficulty: hard,   exerciseId: ex-grouping-sets }
+          - { id: l-15-3, title: "LATERAL — last per user",  type: exercise, difficulty: hard,   exerciseId: ex-lateral }
+          - { id: l-15-4, title: "COUNT vs COUNT DISTINCT",  type: exercise, difficulty: medium, exerciseId: ex-distinct-count-vs-all }
+          - { id: l-15-5, title: "MODE — most common",       type: exercise, difficulty: medium, exerciseId: ex-mode-agg }
+          - { id: l-15-6, title: "CORR — correlation",       type: exercise, difficulty: hard,   exerciseId: ex-corr }
+      - id: m16
+        title: Window — advanced
+        lessons:
+          - { id: l-16-1, title: "NTH_VALUE per dept",       type: exercise, difficulty: hard,   exerciseId: ex-nthvalue }
+          - { id: l-16-2, title: "CUME_DIST percentile",     type: exercise, difficulty: hard,   exerciseId: ex-cume-dist }
+          - { id: l-16-3, title: "NTILE quartiles",          type: exercise, difficulty: hard,   exerciseId: ex-ntile }
+      - id: m17
+        title: JSON / arrays / introspection
+        lessons:
+          - { id: l-17-1, title: "Extract JSON field",       type: exercise, difficulty: hard,   exerciseId: ex-jsonb-field }
+          - { id: l-17-2, title: "Array contains (ANY)",     type: exercise, difficulty: medium, exerciseId: ex-array-contains }
+          - { id: l-17-3, title: "generate_series",          type: exercise, difficulty: hard,   exerciseId: ex-generate-series }
+          - { id: l-17-4, title: "jsonb_object_keys",        type: exercise, difficulty: hard,   exerciseId: ex-jsonb-keys }
+          - { id: l-17-5, title: "pg_typeof",                type: exercise, difficulty: easy,   exerciseId: ex-pg-typeof }
+      - id: m18
+        title: Numeric formatting
+        lessons:
+          - { id: l-18-1, title: "Round to thousand",        type: exercise, difficulty: easy,   exerciseId: ex-truncate-numeric }
+  - id: sec
+    title: SQL Security
+    subtitle: Ethical hacking & injection defense
+    accent: "#f97316"
+    modules:
+      - id: s1
+        title: SQL Injection basics
+        lessons:
+          - { id: s-1-1, title: "What is SQL Injection?",  type: theory }
+          - { id: s-1-2, title: "OR 1=1 Bypass",           type: injection, injectionId: inj-or }
+          - { id: s-1-3, title: "Comment-based Bypass",    type: injection, injectionId: inj-comment }
+      - id: s2
+        title: Advanced injection
+        lessons:
+          - { id: s-2-1, title: "UNION Data Extraction",   type: injection, injectionId: inj-union }
+          - { id: s-2-2, title: "Blind Boolean Injection", type: injection, injectionId: inj-blind }
+          - { id: s-2-3, title: "Time-based blind injection", type: injection, injectionId: inj-time }
+          - { id: s-2-4, title: "Error-based extraction",  type: injection, injectionId: inj-error }
+          - { id: s-2-5, title: "Stacked queries",         type: injection, injectionId: inj-stacked }
+      - id: s3
+        title: Defense
+        lessons:
+          - { id: s-3-1, title: "Parameterized Queries",   type: theory }
+          - { id: s-3-2, title: "Input Validation",        type: theory }
+          - { id: s-3-3, title: "Least privilege & WAF",   type: theory }

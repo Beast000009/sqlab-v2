@@ -1,0 +1,35 @@
+id: ex-nthvalue
+title: NTH_VALUE per dept
+difficulty: hard
+topic: Window functions
+tables: [employees, departments]
+description: |
+  <p>For each department, return the salary of the <strong>2nd highest-paid</strong> employee.</p>
+  <p>Use <code>NTH_VALUE(salary, 2) OVER (PARTITION BY dept_id ORDER BY salary DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)</code>.</p>
+  <p>Return one row per department: <code>department</code>, <code>second_salary</code>. NULL if dept has fewer than 2 employees.</p>
+hint: NTH_VALUE needs an unbounded window frame.
+starterCode: |
+  WITH x AS (
+    
+  )
+  SELECT DISTINCT department, second_salary FROM x ORDER BY department;
+solution: |
+  WITH x AS (
+    SELECT d.name AS department,
+           NTH_VALUE(e.salary, 2) OVER (
+             PARTITION BY e.dept_id ORDER BY e.salary DESC
+             ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+           ) AS second_salary
+    FROM employees e JOIN departments d ON e.dept_id = d.id
+  )
+  SELECT DISTINCT department, second_salary FROM x ORDER BY department;
+successMsg: NTH_VALUE mastered.
+validate:
+  row_count: 3
+  required_columns: [department, second_salary]
+editorial: |
+  ## Approach
+  Window function with explicit unbounded frame so NTH_VALUE sees all rows in the partition.
+
+  ## Why
+  Default frame for NTH_VALUE is `RANGE UNBOUNDED PRECEDING` (start of partition to current row). For "the n-th value in the whole partition" you need both bounds unbounded.
