@@ -71,6 +71,9 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
   const [solutionShown, setSolutionShown] = useState(false);
   const [plan, setPlan]               = useState(null);
   const [planLoading, setPlanLoading] = useState(false);
+  const [askReveal, setAskReveal]     = useState(false);
+  const [slowHint, setSlowHint]       = useState(false);
+  const slowTimer = useRef(null);
 
   const alreadyDone = completed.exercises.has(exerciseId) || completed.challenges.has(exerciseId);
 
@@ -85,15 +88,6 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
     }
   }, [exerciseId]);
 
-  // Escape key → go back
-  useEffect(() => {
-    const handler = (e) => {
-      if (e.key === 'Escape' && !['TEXTAREA','INPUT'].includes(document.activeElement?.tagName)) onBack();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, []);
-
   const triggerConfetti = () => {
     setConfetti(true);
     setTimeout(() => setConfetti(false), 3200);
@@ -103,7 +97,12 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
     if (!window.sqlEngine) return;
     setStatus('running');
     setPlan(null);
+    setSlowHint(false);
+    clearTimeout(slowTimer.current);
+    slowTimer.current = setTimeout(() => setSlowHint(true), 2000);
     const res = await window.sqlEngine.execute(code, item?.dialect || 'postgres');
+    clearTimeout(slowTimer.current);
+    setSlowHint(false);
     setResult(res);
     setRightTab('results');
 
@@ -137,12 +136,15 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
     setRightTab('results');
   }, [code, exerciseId]);
 
+  const SOLUTION_FALLBACK = '-- No solution available';
   const revealSolution = () => {
-    if (solutionShown) { setCode(item.solution || ''); return; }
-    if (window.confirm("Show the solution? The exercise won't be marked as completed.")) {
-      setSolutionShown(true);
-      setCode(item.solution || '-- No solution available');
-    }
+    if (solutionShown) { setCode(item.solution || SOLUTION_FALLBACK); return; }
+    setAskReveal(true);
+  };
+  const confirmReveal = () => {
+    setSolutionShown(true);
+    setCode(item.solution || SOLUTION_FALLBACK);
+    setAskReveal(false);
   };
 
   if (!item) return <div style={{ padding:40, color:'#8b949e', fontFamily:"'DM Sans',sans-serif" }}>Exercise not found.</div>;
@@ -168,8 +170,36 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
     : [];
 
   return (
-    <div style={{ height:'100vh', display:'flex', flexDirection:'column', overflow:'hidden', fontFamily:"'DM Sans',sans-serif" }}>
+    <div className="sqlab-screen" style={{ height:'100vh', display:'flex', flexDirection:'column', overflow:'hidden', fontFamily:"'DM Sans',sans-serif" }}>
       <Confetti active={confetti} />
+
+      {/* ── In-app confirm modal (replaces window.confirm) ─── */}
+      {askReveal && (
+        <div role="dialog" aria-modal="true" aria-labelledby="reveal-title"
+             onKeyDown={e => { if (e.key === 'Escape') setAskReveal(false); }}
+             style={{ position:'fixed', inset:0, zIndex:10000, display:'grid', placeItems:'center',
+                      background:'rgba(1,4,9,.7)', padding:24 }}>
+          <div style={{ maxWidth:420, width:'100%', background:'#0d1117', border:'1px solid #30363d',
+                        borderRadius:12, padding:'22px 24px' }}>
+            <h2 id="reveal-title" style={{ margin:'0 0 8px', fontSize:16, color:'#e6edf3', fontWeight:700 }}>
+              Show the solution?
+            </h2>
+            <p style={{ margin:'0 0 18px', fontSize:13.5, color:'#a3acb8', lineHeight:1.6 }}>
+              This exercise won’t be marked as completed if you reveal the answer.
+            </p>
+            <div style={{ display:'flex', gap:10, justifyContent:'flex-end' }}>
+              <button onClick={() => setAskReveal(false)} autoFocus style={{
+                padding:'8px 16px', background:'#21262d', border:'1px solid #30363d',
+                borderRadius:7, color:'#e6edf3', fontSize:13, cursor:'pointer',
+                fontFamily:"'DM Sans',sans-serif" }}>Cancel</button>
+              <button onClick={confirmReveal} style={{
+                padding:'8px 16px', background:'#f85149', border:'none', borderRadius:7,
+                color:'#fff', fontSize:13, fontWeight:600, cursor:'pointer',
+                fontFamily:"'DM Sans',sans-serif" }}>Show solution</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Header ─────────────────────────────────────────── */}
       <div style={{ height:52, background:'#0d1117', borderBottom:'1px solid #21262d',
@@ -198,14 +228,14 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
       </div>
 
       {/* ── Top panel: description + schema ────────────────── */}
-      <div style={{ display:'flex', height:'38%', minHeight:160, borderBottom:'1px solid #21262d', flexShrink:0 }}>
+      <div className="sqlab-split sqlab-toppane" style={{ display:'flex', height:'38%', minHeight:160, borderBottom:'1px solid #21262d', flexShrink:0 }}>
 
         {/* Problem */}
         <div style={{ flex:'0 0 52%', borderRight:'1px solid #21262d', overflow:'auto', display:'flex', flexDirection:'column' }}>
           {item.editorial && (
-            <div style={{ display:'flex', borderBottom:'1px solid #21262d', padding:'0 18px', gap:14, flexShrink:0 }}>
+            <div role="tablist" aria-label="Problem views" style={{ display:'flex', borderBottom:'1px solid #21262d', padding:'0 18px', gap:14, flexShrink:0 }}>
               {[['problem','Problem'], ['editorial','Editorial']].map(([k,label]) => (
-                <button key={k} onClick={() => setLeftTab(k)} style={{
+                <button key={k} role="tab" aria-selected={leftTab===k} onClick={() => setLeftTab(k)} style={{
                   background:'none', border:'none', padding:'10px 4px', cursor:'pointer',
                   fontSize:12, fontFamily:"'DM Sans',sans-serif",
                   color: leftTab===k ? '#e6edf3' : '#8b949e',
@@ -217,11 +247,30 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
           )}
           {leftTab === 'editorial' && item.editorial ? (
             <div style={{ padding:'18px 22px', color:'#c9d1d9', fontSize:13.5, lineHeight:1.75, flex:1 }}
-                 dangerouslySetInnerHTML={{ __html: item.editorial }} />
+                 dangerouslySetInnerHTML={{ __html: window.sanitizeHtml(item.editorial) }} />
           ) : (
             <div style={{ padding:'18px 22px', color:'#c9d1d9', fontSize:13.5, lineHeight:1.8, flex:1 }}
-                 dangerouslySetInnerHTML={{ __html: item.description }} />
+                 dangerouslySetInnerHTML={{ __html: window.sanitizeHtml(item.description) }} />
           )}
+
+          {/* Concept + table quick-reference chips */}
+          <div style={{ padding:'4px 22px 6px', display:'flex', gap:5, flexWrap:'wrap' }}>
+            {item.topic && (
+              <span style={{ padding:'2px 8px', background:'#388bfd12', border:'1px solid #388bfd25',
+                              borderRadius:4, fontSize:11, color:'#58a6ff', fontFamily:"'DM Sans',sans-serif",
+                              fontWeight:600 }}>
+                {item.topic}
+              </span>
+            )}
+            {(item.tables || []).map(t => (
+              <span key={t} style={{ padding:'2px 8px', background:'#21262d', border:'1px solid #30363d',
+                                      borderRadius:4, fontSize:11, color:'#7d8590',
+                                      fontFamily:"'JetBrains Mono',monospace" }}>
+                {t}
+              </span>
+            ))}
+          </div>
+
           {!isChallenge && (
             <div style={{ padding:'0 22px 16px', display:'flex', gap:10, flexWrap:'wrap', alignItems:'center' }}>
               {hintList.length > 0 && moreHints && (
@@ -230,7 +279,7 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
                   aria-label={hintLevel === 0 ? 'Reveal first hint' : `Reveal next hint, ${hintLevel + 1} of ${hintList.length}`}
                   style={{
                     display:'flex', alignItems:'center', gap:6, background:'none', border:'none',
-                    color: hintLevel > 0 ? '#d29922' : '#484f58', cursor:'pointer', fontSize:13,
+                    color: hintLevel > 0 ? '#d29922' : '#7d8590', cursor:'pointer', fontSize:13,
                     fontFamily:"'DM Sans',sans-serif", padding:0, fontWeight:500,
                   }}>
                   <Icon.Lightbulb s={14} />
@@ -241,7 +290,7 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
               )}
               {hintLevel > 0 && (
                 <button onClick={() => setHintLevel(0)} aria-label="Hide all hints" style={{
-                  background:'none', border:'none', color:'#484f58', cursor:'pointer',
+                  background:'none', border:'none', color:'#7d8590', cursor:'pointer',
                   fontSize:12, fontFamily:"'DM Sans',sans-serif", padding:0,
                 }}>Hide hints</button>
               )}
@@ -267,18 +316,18 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
                   {h.label}
                 </div>
               )}
-              <div dangerouslySetInnerHTML={{ __html: h.html }} />
+              <div dangerouslySetInnerHTML={{ __html: window.sanitizeHtml(h.html) }} />
             </div>
           ))}
         </div>
 
         {/* Schema panel */}
         <div style={{ flex:'0 0 48%', display:'flex', flexDirection:'column', overflow:'hidden' }}>
-          <div style={{ display:'flex', borderBottom:'1px solid #21262d', background:'#0d1117', flexShrink:0 }}>
+          <div role="tablist" aria-label="Schema tables" style={{ display:'flex', borderBottom:'1px solid #21262d', background:'#0d1117', flexShrink:0 }}>
             {(item.tables || ['employees']).map(t => (
-              <button key={t} onClick={() => setActiveTable(t)} style={{
+              <button key={t} role="tab" aria-selected={activeTable===t} onClick={() => setActiveTable(t)} style={{
                 padding:'9px 14px', background:'none', border:'none',
-                color: activeTable===t ? '#e6edf3' : '#484f58',
+                color: activeTable===t ? '#e6edf3' : '#7d8590',
                 borderBottom: activeTable===t ? '2px solid #388bfd' : '2px solid transparent',
                 cursor:'pointer', fontFamily:"'JetBrains Mono',monospace",
                 fontSize:12, fontWeight:600, marginBottom:-1,
@@ -288,7 +337,7 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
             {['schema','preview'].map(tab => (
               <button key={tab} onClick={() => setRightTab(tab)} style={{
                 padding:'9px 14px', background:'none', border:'none',
-                color: rightTab===tab ? '#8b949e' : '#484f58',
+                color: rightTab===tab ? '#8b949e' : '#7d8590',
                 borderBottom: rightTab===tab ? '2px solid #30363d' : '2px solid transparent',
                 cursor:'pointer', fontFamily:"'DM Sans',sans-serif",
                 fontSize:11, fontWeight:600, marginBottom:-1, textTransform:'uppercase', letterSpacing:.4,
@@ -304,8 +353,8 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
                 {col.fk && <span style={{ color:'#388bfd', fontSize:10, fontWeight:700, width:18 }}>FK</span>}
                 {!col.pk && !col.fk && <span style={{ width:18 }} />}
                 <span style={{ color:'#e6edf3', fontWeight:500, flex:1 }}>{col.name}</span>
-                <span style={{ color:'#484f58', fontSize:11 }}>{col.type}</span>
-                {col.nullable && <span style={{ color:'#484f58', fontSize:10 }}>NULL</span>}
+                <span style={{ color:'#7d8590', fontSize:11 }}>{col.type}</span>
+                {col.nullable && <span style={{ color:'#7d8590', fontSize:10 }}>NULL</span>}
                 {col.fk && <span style={{ color:'#30363d', fontSize:10 }}>→ {col.fk}</span>}
               </div>
             ))}
@@ -317,7 +366,7 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
       </div>
 
       {/* ── Bottom panel: editor + results ─────────────────── */}
-      <div style={{ display:'flex', flex:1, overflow:'hidden', minHeight:0 }}>
+      <div className="sqlab-split" style={{ display:'flex', flex:1, overflow:'hidden', minHeight:0 }}>
 
         {/* Editor */}
         <div style={{ flex:'0 0 55%', borderRight:'1px solid #21262d', display:'flex', flexDirection:'column' }}>
@@ -355,10 +404,20 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
             </div>
           )}
 
+          {status === 'running' && slowHint && (
+            <div role="status" aria-live="polite" style={{ padding:'7px 16px', background:'#388bfd12',
+                           borderTop:'1px solid #388bfd30', color:'#79c0ff', fontSize:12.5,
+                           fontFamily:"'DM Sans',sans-serif", display:'flex', alignItems:'center', gap:7 }}>
+              <span style={{ width:11, height:11, border:'2px solid #21262d', borderTopColor:'#388bfd',
+                             borderRadius:'50%', display:'inline-block', animation:'spin 0.8s linear infinite' }} />
+              Still running… queries are capped at ~5s. Try narrowing your WHERE clause.
+            </div>
+          )}
+
           {/* Toolbar */}
           <div style={{ padding:'8px 14px', background:'#080c12', borderTop:'1px solid #21262d',
                          display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
-            <span style={{ color:'#484f58', fontSize:11.5, fontFamily:"'JetBrains Mono',monospace" }}>
+            <span style={{ color:'#7d8590', fontSize:11.5, fontFamily:"'JetBrains Mono',monospace" }}>
               Ctrl+Enter to run · Esc to go back
             </span>
             <div style={{ display:'flex', gap:8 }}>
@@ -396,13 +455,13 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
                          display:'flex', alignItems:'center', padding:'0 14px', gap:8, flexShrink:0 }}>
             <button onClick={() => setRightTab('results')} style={{
               padding:'0 12px', height:'100%', background:'none', border:'none',
-              color: rightTab==='results' ? '#e6edf3' : '#484f58',
+              color: rightTab==='results' ? '#e6edf3' : '#7d8590',
               borderBottom: rightTab==='results' ? '2px solid #388bfd' : '2px solid transparent',
               fontFamily:"'DM Sans',sans-serif", fontSize:11.5, fontWeight:600, cursor:'pointer',
               textTransform:'uppercase', letterSpacing:.4,
             }}>Results</button>
             {result?.success && (
-              <span style={{ color: status==='success'?'#3fb950' : '#484f58', fontSize:11.5, fontFamily:"'DM Sans',sans-serif" }}>
+              <span style={{ color: status==='success'?'#3fb950' : '#7d8590', fontSize:11.5, fontFamily:"'DM Sans',sans-serif" }}>
                 {result.rowCount} row{result.rowCount!==1?'s':''} · {result.ms}ms
               </span>
             )}
@@ -459,7 +518,7 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
                     {friendlyError(plan.error)}
                   </div>
                 )}
-                <div style={{ color:'#484f58', fontSize:11.5, marginTop:6,
+                <div style={{ color:'#7d8590', fontSize:11.5, marginTop:6,
                                fontFamily:"'DM Sans',sans-serif", lineHeight:1.5 }}>
                   Tip: look for <strong style={{color:'#8b949e'}}>Seq Scan</strong> (full table read) vs{' '}
                   <strong style={{color:'#8b949e'}}>Index Scan</strong>, and the{' '}
@@ -485,7 +544,7 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
               </div>
             )}
             {!result && (
-              <div style={{ padding:'24px 16px', color:'#484f58', fontSize:13, fontFamily:"'DM Sans',sans-serif", lineHeight:1.8 }}>
+              <div style={{ padding:'24px 16px', color:'#7d8590', fontSize:13, fontFamily:"'DM Sans',sans-serif", lineHeight:1.8 }}>
                 Run your query to see results here.<br/>
                 <span style={{ fontSize:12 }}>Tip: Ctrl+Enter runs the query</span>
               </div>
@@ -501,7 +560,7 @@ function ExerciseLab({ exerciseId, isChallenge, onBack, onComplete, completed })
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after { animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
         }
-        .ex-note { color:#484f58; font-size:12.5px; margin-top:8px; }
+        .ex-note { color:#7d8590; font-size:12.5px; margin-top:8px; }
         code { background:#21262d; padding:1px 5px; border-radius:4px;
                font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#a5d6ff; }
         strong { color:#e6edf3; } em { color:#8b949e; }

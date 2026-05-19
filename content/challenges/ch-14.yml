@@ -1,0 +1,83 @@
+id: ch-14
+title: Most Recent Order per User
+difficulty: hard
+topic: Window Functions
+tables: [orders, users, products]
+solvedBy: 921
+description: |
+  <p>For each user who has placed at least one order, return only their <strong>most recent order</strong>.</p>
+  <p>Return <code>username</code>, <code>product</code> (product name), and <code>created_at</code>.</p>
+  <p class="ex-note">This is the classic <strong>deduplication pattern</strong>: use ROW_NUMBER() to rank within each user partition and keep only rank 1.</p>
+hint: "WITH ranked AS (SELECT ..., ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC) AS rn ...) SELECT ... WHERE rn = 1"
+starterCode: |
+  WITH ranked AS (
+    SELECT
+      u.username,
+      p.name AS product,
+      o.created_at,
+      ROW_NUMBER() OVER (
+        PARTITION BY o.user_id
+        ORDER BY o.created_at DESC
+      ) AS rn
+    FROM orders o
+    JOIN users u ON u.id = o.user_id
+    JOIN products p ON p.id = o.product_id
+  )
+  SELECT username, product, created_at
+  FROM ranked
+  WHERE
+  ORDER BY username;
+solution: |
+  WITH ranked AS (
+    SELECT
+      u.username,
+      p.name AS product,
+      o.created_at,
+      ROW_NUMBER() OVER (
+        PARTITION BY o.user_id
+        ORDER BY o.created_at DESC
+      ) AS rn
+    FROM orders o
+    JOIN users u ON u.id = o.user_id
+    JOIN products p ON p.id = o.product_id
+  )
+  SELECT username, product, created_at
+  FROM ranked
+  WHERE rn = 1
+  ORDER BY username;
+successMsg: Deduplication pattern solved — most recent order per user!
+validate:
+  row_count: 3
+  required_columns: [username, product, created_at]
+
+editorial: |
+  ## Approach
+  Rank rows within each user partition, then filter to keep only the top-ranked row.
+
+  ```sql
+  WITH ranked AS (
+    SELECT
+      u.username,
+      p.name AS product,
+      o.created_at,
+      ROW_NUMBER() OVER (
+        PARTITION BY o.user_id
+        ORDER BY o.created_at DESC
+      ) AS rn
+    FROM orders o
+    JOIN users u ON u.id = o.user_id
+    JOIN products p ON p.id = o.product_id
+  )
+  SELECT username, product, created_at
+  FROM ranked WHERE rn = 1 ORDER BY username;
+  ```
+
+  ## Why the CTE?
+  You cannot filter on a window function in the same `SELECT` (window functions are evaluated after `WHERE`). Wrapping in a CTE lets you filter on `rn` in an outer query.
+
+  ## ROW_NUMBER vs RANK
+  - `ROW_NUMBER()`: always produces 1 per partition — the tie-breaker depends on `ORDER BY`. Best for deduplication.
+  - `RANK()` / `DENSE_RANK()`: ties get the same rank. If two orders share the same `created_at`, both get `rn = 1` — you'd get duplicates.
+
+  ## PostgreSQL shortcut
+  Postgres has `DISTINCT ON (user_id)` which does the same thing in one query — but `ROW_NUMBER` in a CTE is more portable and explicit.

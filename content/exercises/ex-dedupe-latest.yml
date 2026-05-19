@@ -1,0 +1,126 @@
+id: ex-dedupe-latest
+title: Deduplication — Most Recent Order per User
+difficulty: hard
+topic: Window Functions
+tables: [orders, users, products]
+description: |
+  <p>The <strong>deduplication pattern</strong> solves one of the most common real-world SQL problems: given multiple rows per entity, keep exactly one.</p>
+  <p>For each user who has placed at least one order, return only their <strong>most recent</strong> order.</p>
+  <p>Return <code>username</code>, <code>product</code> (product name), and <code>created_at</code>. Order by <code>username</code>.</p>
+hints:
+  - label: Conceptual
+    html: |
+      <p>The recipe: <strong>PARTITION BY the entity</strong> (user), <strong>ORDER BY the tie-breaker</strong> (most recent date descending), then filter to <code>rn = 1</code>.</p>
+      <p><code>ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC)</code> assigns 1 to the most recent order per user, 2 to the second-most-recent, etc.</p>
+      <p>Because window functions are evaluated after <code>WHERE</code>, you must wrap in a CTE or subquery to filter on <code>rn</code>.</p>
+  - label: Structural
+    html: |
+      <pre>WITH ranked AS (
+        SELECT u.username, p.name AS product, o.created_at,
+               ROW_NUMBER() OVER (
+                 PARTITION BY o.user_id
+                 ORDER BY o.created_at DESC
+               ) AS rn
+        FROM orders o
+        JOIN users u ON u.id = o.user_id
+        JOIN products p ON p.id = o.product_id
+      )
+      SELECT username, product, created_at
+      FROM ranked WHERE rn = ___;</pre>
+  - label: Spoiler
+    html: |
+      <pre>WITH ranked AS (
+        SELECT u.username, p.name AS product, o.created_at,
+               ROW_NUMBER() OVER (
+                 PARTITION BY o.user_id
+                 ORDER BY o.created_at DESC
+               ) AS rn
+        FROM orders o
+        JOIN users u ON u.id = o.user_id
+        JOIN products p ON p.id = o.product_id
+      )
+      SELECT username, product, created_at
+      FROM ranked WHERE rn = 1 ORDER BY username;</pre>
+starterCode: |
+  WITH ranked AS (
+    SELECT
+      u.username,
+      p.name AS product,
+      o.created_at,
+      ROW_NUMBER() OVER (
+        PARTITION BY o.user_id
+        ORDER BY o.created_at DESC
+      ) AS rn
+    FROM orders o
+    JOIN users u ON u.id = o.user_id
+    JOIN products p ON p.id = o.product_id
+  )
+  SELECT username, product, created_at
+  FROM ranked
+  WHERE -- filter to keep only the most recent
+  ORDER BY username;
+solution: |
+  WITH ranked AS (
+    SELECT
+      u.username,
+      p.name AS product,
+      o.created_at,
+      ROW_NUMBER() OVER (
+        PARTITION BY o.user_id
+        ORDER BY o.created_at DESC
+      ) AS rn
+    FROM orders o
+    JOIN users u ON u.id = o.user_id
+    JOIN products p ON p.id = o.product_id
+  )
+  SELECT username, product, created_at
+  FROM ranked
+  WHERE rn = 1
+  ORDER BY username;
+successMsg: Deduplication solved — most recent order per user!
+validate:
+  row_count: 3
+  required_columns: [username, product, created_at]
+
+editorial: |
+  ## Approach
+  The standard deduplication recipe: CTE with `ROW_NUMBER`, filter to `rn = 1`.
+
+  ```sql
+  WITH ranked AS (
+    SELECT
+      u.username,
+      p.name AS product,
+      o.created_at,
+      ROW_NUMBER() OVER (
+        PARTITION BY o.user_id
+        ORDER BY o.created_at DESC
+      ) AS rn
+    FROM orders o
+    JOIN users u ON u.id = o.user_id
+    JOIN products p ON p.id = o.product_id
+  )
+  SELECT username, product, created_at
+  FROM ranked WHERE rn = 1 ORDER BY username;
+  ```
+
+  ## ROW_NUMBER vs RANK for dedup
+  - `ROW_NUMBER()` always produces exactly 1 per partition — perfect for deduplication.
+  - `RANK()` gives the same number to tied rows — two orders on the same date both get `rn = 1`, defeating deduplication.
+  - For dedup, **always use `ROW_NUMBER()`**.
+
+  ## Postgres shortcut: DISTINCT ON
+  Postgres has a non-standard extension that does the same thing:
+  ```sql
+  SELECT DISTINCT ON (o.user_id) u.username, p.name AS product, o.created_at
+  FROM orders o JOIN users u ON u.id = o.user_id JOIN products p ON p.id = o.product_id
+  ORDER BY o.user_id, o.created_at DESC;
+  ```
+  `DISTINCT ON (key)` keeps one row per key, chosen by the `ORDER BY`. More concise but less portable.
+
+  ## Gotchas
+  - You **cannot** use `WHERE rn = 1` in the same query where `rn` is defined — window functions run after `WHERE`. Always use a CTE or subquery.
+  - Forgetting `PARTITION BY` makes `ROW_NUMBER()` rank across **all** rows globally — wrong for per-user dedup.
+
+  ## Real-world use
+  Deduplication is ubiquitous: latest login per user, current address per customer, most recent status per order, latest price per product.

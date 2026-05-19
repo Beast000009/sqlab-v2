@@ -1,0 +1,63 @@
+id: ch-19
+title: Cumulative Revenue
+difficulty: hard
+topic: Window Functions
+tables: [orders]
+solvedBy: 534
+description: |
+  <p>Show each order alongside the <strong>running total</strong> of revenue up to and including that order (ordered chronologically).</p>
+  <p>Return <code>order_id</code>, <code>created_at</code>, <code>order_total</code> (rounded to 2 decimals), and <code>cumulative_revenue</code> (running sum, rounded to 2 decimals).</p>
+  <p>Order by <code>created_at</code>, then <code>order_id</code>.</p>
+hint: "SUM(total) OVER (ORDER BY created_at, id) — ordering the window gives you a running sum."
+starterCode: |
+  SELECT
+    id AS order_id,
+    created_at,
+    ROUND(total::NUMERIC, 2) AS order_total,
+    ROUND(SUM(total) OVER (
+      ORDER BY created_at, id
+    )::NUMERIC, 2) AS cumulative_revenue
+  FROM orders
+  ORDER BY created_at, order_id;
+solution: |
+  SELECT
+    id AS order_id,
+    created_at,
+    ROUND(total::NUMERIC, 2) AS order_total,
+    ROUND(SUM(total) OVER (
+      ORDER BY created_at, id
+    )::NUMERIC, 2) AS cumulative_revenue
+  FROM orders
+  ORDER BY created_at, order_id;
+successMsg: Running total complete — cumulative window aggregates mastered!
+validate:
+  row_count: 5
+  required_columns: [order_id, created_at, order_total, cumulative_revenue]
+
+editorial: |
+  ## Approach
+  A `SUM() OVER (ORDER BY ...)` with no explicit frame clause defaults to `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` — a running/cumulative sum.
+
+  ```sql
+  SELECT
+    id AS order_id,
+    created_at,
+    ROUND(total::NUMERIC, 2) AS order_total,
+    ROUND(SUM(total) OVER (
+      ORDER BY created_at, id
+    )::NUMERIC, 2) AS cumulative_revenue
+  FROM orders
+  ORDER BY created_at, order_id;
+  ```
+
+  ## Why ORDER BY in the window changes behaviour
+  - `SUM(total) OVER ()` — grand total for every row (no order = no running sum).
+  - `SUM(total) OVER (ORDER BY created_at, id)` — running total that grows as you go down.
+
+  Adding `ORDER BY` inside `OVER ()` implicitly sets the frame to "all preceding rows up to this one."
+
+  ## Tie-breaking
+  Always include a unique column (like `id`) as a secondary sort key. Without it, rows with the same `created_at` get the same cumulative value (RANGE frame lumps ties together).
+
+  ## Real-world use
+  Running totals appear everywhere: cumulative revenue dashboards, bank ledger balances, burn-down charts, cumulative user sign-ups.

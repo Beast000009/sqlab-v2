@@ -36,6 +36,31 @@ window.highlightSQL = function(code) {
   return out.join('');
 };
 
+// ─── HTML SANITIZER (allowlist, no deps, offline) ───────────
+// Content is operator-authored YAML rendered via marked(); this strips
+// script/style/iframe, on* handlers and javascript: URLs as defense-in-depth.
+// (Full DOMPurify is wired in once the build pipeline lands.)
+window.sanitizeHtml = function(html) {
+  if (html == null) return '';
+  const doc = new DOMParser().parseFromString(String(html), 'text/html');
+  const BAD = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','BASE','FORM']);
+  const walk = (node) => {
+    for (const el of [...node.children]) {
+      if (BAD.has(el.tagName)) { el.remove(); continue; }
+      for (const attr of [...el.attributes]) {
+        const n = attr.name.toLowerCase();
+        const v = (attr.value || '').replace(/\s+/g, '').toLowerCase();
+        if (n.startsWith('on') || ((n === 'href' || n === 'src' || n === 'xlink:href') && v.startsWith('javascript:'))) {
+          el.removeAttribute(attr.name);
+        }
+      }
+      walk(el);
+    }
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+};
+
 // ─── DECLARATIVE VALIDATOR → FUNCTION ───────────────────────
 function makeValidator(spec) {
   if (!spec) return () => true;
@@ -94,9 +119,15 @@ window.explainValidation = function(spec, r) {
   }
 
   const orderCheck = (col, dir) => {
+    if (r.rows.length === 0) return;
+    if (!(col in (r.rows[0] || {}))) {
+      reasons.push(`Column "${col}" not found in results — cannot verify ordering. Check your column names.`);
+      return;
+    }
     for (let i = 1; i < r.rows.length; i++) {
       const prev = Number(r.rows[i - 1][col]);
       const cur = Number(r.rows[i][col]);
+      if (isNaN(prev) || isNaN(cur)) continue;
       const bad = dir === 'desc' ? prev < cur : prev > cur;
       if (bad) {
         reasons.push(
@@ -118,7 +149,8 @@ function makeDetector(expr) {
   if (!expr) return () => false;
   try {
     // eslint-disable-next-line no-new-func
-    return new Function('vals', `return ${expr}`);
+    const fn = new Function('vals', `return ${expr}`);
+    return (vals) => { try { return !!fn(vals); } catch(e) { return false; } };
   } catch (e) {
     console.warn('[SQLab] bad detectExpr:', expr, e);
     return () => false;

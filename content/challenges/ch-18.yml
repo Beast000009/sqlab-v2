@@ -1,0 +1,80 @@
+id: ch-18
+title: Salary Quartile Classification
+difficulty: hard
+topic: Window Functions
+tables: [employees]
+solvedBy: 356
+description: |
+  <p>Classify each employee into a <strong>salary quartile</strong> using <code>NTILE(4)</code>.</p>
+  <p>Return <code>name</code>, <code>salary</code>, <code>quartile</code> (integer 1–4), and <code>quartile_label</code>:</p>
+  <ul>
+    <li>Q1 → <code>'Bottom 25%'</code></li>
+    <li>Q2 → <code>'Lower-Mid 25%'</code></li>
+    <li>Q3 → <code>'Upper-Mid 25%'</code></li>
+    <li>Q4 → <code>'Top 25%'</code></li>
+  </ul>
+  <p>Order by salary ascending.</p>
+hint: "NTILE(4) OVER (ORDER BY salary) AS quartile — then use a CASE expression on that result for the label."
+starterCode: |
+  SELECT
+    name,
+    salary,
+    NTILE(4) OVER (ORDER BY salary) AS quartile,
+    CASE NTILE(4) OVER (ORDER BY salary)
+      WHEN 1 THEN 'Bottom 25%'
+
+    END AS quartile_label
+  FROM employees
+  ORDER BY salary;
+solution: |
+  SELECT
+    name,
+    salary,
+    NTILE(4) OVER (ORDER BY salary) AS quartile,
+    CASE NTILE(4) OVER (ORDER BY salary)
+      WHEN 1 THEN 'Bottom 25%'
+      WHEN 2 THEN 'Lower-Mid 25%'
+      WHEN 3 THEN 'Upper-Mid 25%'
+      WHEN 4 THEN 'Top 25%'
+    END AS quartile_label
+  FROM employees
+  ORDER BY salary;
+successMsg: Quartile classification complete — NTILE mastered!
+validate:
+  row_count: 7
+  required_columns: [name, salary, quartile, quartile_label]
+
+editorial: |
+  ## Approach
+  `NTILE(N)` divides ordered rows into N equal-sized buckets. Use `CASE` to translate the bucket number into a readable label.
+
+  ```sql
+  SELECT
+    name,
+    salary,
+    NTILE(4) OVER (ORDER BY salary) AS quartile,
+    CASE NTILE(4) OVER (ORDER BY salary)
+      WHEN 1 THEN 'Bottom 25%'
+      WHEN 2 THEN 'Lower-Mid 25%'
+      WHEN 3 THEN 'Upper-Mid 25%'
+      WHEN 4 THEN 'Top 25%'
+    END AS quartile_label
+  FROM employees
+  ORDER BY salary;
+  ```
+
+  ## How NTILE distributes rows
+  With 7 employees and 4 buckets: `CEIL(7/4) = 2` rows for the first 3 buckets, 1 row for the last.
+  - Q1: David (65k), Bob (72k)
+  - Q2: Eva (78k), Carol (88k)
+  - Q3: Frank (92k), Alice (95k)
+  - Q4: Grace (105k)
+
+  Extra rows fill the lowest-numbered buckets first.
+
+  ## NTILE vs PERCENTILE_CONT
+  - `NTILE(4)` assigns a **bucket number** per row — useful for labelling.
+  - `PERCENTILE_CONT(0.25)` returns the **value** at the 25th percentile — useful for finding cut-off points.
+
+  ## Real-world use
+  Quartile classification is standard in compensation benchmarking, customer segmentation (RFM analysis), and performance reviews.

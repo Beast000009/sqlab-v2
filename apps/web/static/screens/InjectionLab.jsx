@@ -1,6 +1,9 @@
 // screens/InjectionLab.jsx — CTF-style SQL Injection Labs
+// Pass 3: a11y — aria-live exploit banner, aria-pressed phase buttons,
+//          aria-expanded hints, htmlFor label associations, focus-visible CSS,
+//          reduced-motion media query.
 
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef } = React;
 
 function InjectionLab({ labId, onNavigate, completed, onComplete }) {
   const { Icon, DiffBadge } = window;
@@ -12,6 +15,7 @@ function InjectionLab({ labId, onNavigate, completed, onComplete }) {
   const [hintsShown, setHintsShown] = useState(0);
   const [phase, setPhase] = useState('attack'); // attack | defense
   const [exploited, setExploited] = useState(false);
+  const exploitFiredRef = useRef(false);
 
   const lab = INJECTION_LABS[activeId];
 
@@ -19,14 +23,17 @@ function InjectionLab({ labId, onNavigate, completed, onComplete }) {
     setInputs({});
     setHintsShown(0);
     setPhase('attack');
-    setExploited(completed.injections.has(activeId));
+    const already = completed.injections.has(activeId);
+    setExploited(already);
+    exploitFiredRef.current = already;
   }, [activeId]);
 
   const handleInput = (key, val) => {
     const next = { ...inputs, [key]: val };
     setInputs(next);
     const detected = lab.detect(next);
-    if (detected && !exploited) {
+    if (detected && !exploitFiredRef.current) {
+      exploitFiredRef.current = true;
       setExploited(true);
       onComplete && onComplete(activeId);
     }
@@ -64,13 +71,13 @@ function InjectionLab({ labId, onNavigate, completed, onComplete }) {
           </span>
           <DiffBadge level={l.difficulty} />
         </div>
-        <span style={{ color:'#484f58', fontSize:11.5 }}>{l.type === 'login' ? 'Auth Bypass' : 'Data Extraction'}</span>
+        <span style={{ color:'#7d8590', fontSize:11.5 }}>{l.type === 'login' ? 'Auth Bypass' : 'Data Extraction'}</span>
       </button>
     );
   };
 
   return (
-    <div style={{ height:'100vh', display:'flex', flexDirection:'column', overflow:'hidden', fontFamily:"'DM Sans',sans-serif" }}>
+    <div className="sqlab-screen" style={{ height:'100vh', display:'flex', flexDirection:'column', overflow:'hidden', fontFamily:"'DM Sans',sans-serif" }}>
 
       {/* ── CTF Header ──────────────────────────────────────── */}
       <div style={{
@@ -87,11 +94,11 @@ function InjectionLab({ labId, onNavigate, completed, onComplete }) {
         <div style={{ flex:1 }} />
         <div style={{ display:'flex', gap:8 }}>
           {['attack','defense'].map(p => (
-            <button key={p} onClick={() => setPhase(p)} style={{
+            <button key={p} onClick={() => setPhase(p)} aria-pressed={phase === p} style={{
               padding:'5px 14px', borderRadius:6, border:'1px solid',
               borderColor: phase===p ? (p==='defense' ? '#3fb950' : accentOrange) : '#30363d',
               background: phase===p ? (p==='defense' ? '#3fb95018' : '#f9731618') : 'transparent',
-              color: phase===p ? (p==='defense' ? '#3fb950' : accentOrange) : '#484f58',
+              color: phase===p ? (p==='defense' ? '#3fb950' : accentOrange) : '#7d8590',
               fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:"'DM Sans',sans-serif",
               textTransform:'uppercase', letterSpacing:.4,
             }}>{p === 'attack' ? '⚡ Attack' : '🛡 Defend'}</button>
@@ -99,12 +106,12 @@ function InjectionLab({ labId, onNavigate, completed, onComplete }) {
         </div>
       </div>
 
-      <div style={{ display:'flex', flex:1, overflow:'hidden' }}>
+      <div className="sqlab-split" style={{ display:'flex', flex:1, overflow:'hidden' }}>
 
         {/* ── Lab list sidebar ────────────────────────────── */}
         <div style={{ width:220, background:'#0d1117', borderRight:`1px solid #21262d`,
                        padding:'14px 10px', display:'flex', flexDirection:'column', gap:4, flexShrink:0, overflow:'auto' }}>
-          <div style={{ color:'#484f58', fontSize:10.5, fontWeight:700, letterSpacing:.6,
+          <div style={{ color:'#7d8590', fontSize:10.5, fontWeight:700, letterSpacing:.6,
                          textTransform:'uppercase', padding:'0 4px', marginBottom:8 }}>
             Labs ({labs.filter(l=>completed.injections.has(l.id)).length}/{labs.length} done)
           </div>
@@ -169,7 +176,7 @@ function InjectionLab({ labId, onNavigate, completed, onComplete }) {
                       <div key={c} style={{ width:10, height:10, borderRadius:'50%', background:c }} />
                     ))}
                     <div style={{ flex:1, background:'#21262d', borderRadius:4, padding:'4px 10px',
-                                   color:'#484f58', fontSize:11, fontFamily:"'JetBrains Mono',monospace" }}>
+                                   color:'#7d8590', fontSize:11, fontFamily:"'JetBrains Mono',monospace" }}>
                       https://vulnbank.example.com/{lab.type === 'login' ? 'login' : 'search'}
                     </div>
                   </div>
@@ -240,13 +247,13 @@ function InjectionLab({ labId, onNavigate, completed, onComplete }) {
 
                   <div style={{ padding:'16px', fontFamily:"'JetBrains Mono',monospace", fontSize:12.5,
                                  lineHeight:1.8, color:'#e6edf3', background:'#080c12' }}>
-                    <div style={{ color:'#484f58', fontSize:11, marginBottom:8 }}>-- Vulnerable template:</div>
+                    <div style={{ color:'#7d8590', fontSize:11, marginBottom:8 }}>-- Vulnerable template:</div>
                     <pre style={{ margin:'0 0 16px', color:'#8b949e', fontSize:12, whiteSpace:'pre-wrap',
                                    fontFamily:'inherit', background:'#161b22', padding:'10px 12px',
                                    borderRadius:6, border:'1px solid #21262d' }}>
                       {lab.template.replace(/{[A-Z]}/g, m => `[${m.slice(1,-1).toLowerCase()}]`)}
                     </pre>
-                    <div style={{ color:'#484f58', fontSize:11, marginBottom:8 }}>-- Constructed query:</div>
+                    <div style={{ color:'#7d8590', fontSize:11, marginBottom:8 }}>-- Constructed query:</div>
                     <pre style={{
                       margin:0, whiteSpace:'pre-wrap', fontFamily:'inherit', padding:'10px 12px',
                       background: (exploited||isAlreadyDone) ? '#f8514910' : '#161b22',
@@ -260,7 +267,7 @@ function InjectionLab({ labId, onNavigate, completed, onComplete }) {
               {/* Hints */}
               <div style={{ marginBottom:20 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:12 }}>
-                  <span style={{ color:'#484f58', fontSize:12, fontWeight:600, textTransform:'uppercase', letterSpacing:.5 }}>Hints</span>
+                  <span style={{ color:'#7d8590', fontSize:12, fontWeight:600, textTransform:'uppercase', letterSpacing:.5 }}>Hints</span>
                   {hintsShown < lab.hints.length && (
                     <button onClick={() => setHintsShown(h => h + 1)} style={{
                       background:'none', border:'1px solid #30363d', color:'#8b949e', fontSize:12,
@@ -294,7 +301,7 @@ function InjectionLab({ labId, onNavigate, completed, onComplete }) {
                     </div>
                   ))}
                   <div style={{ marginTop:12, fontSize:13, lineHeight:1.7, color:'#8b949e', fontFamily:"'DM Sans',sans-serif" }}
-                       dangerouslySetInnerHTML={{ __html: lab.explanation }} />
+                       dangerouslySetInnerHTML={{ __html: window.sanitizeHtml(lab.explanation) }} />
                 </div>
               )}
             </div>

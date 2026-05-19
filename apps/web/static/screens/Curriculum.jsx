@@ -85,7 +85,7 @@ function Curriculum({ onNavigate, completed, onOpenTheory }) {
                     <span style={{ color:'#e6edf3', fontWeight:600, fontSize:15 }}>{mod.title}</span>
                   </div>
                   <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                    <span style={{ color:'#484f58', fontSize:12 }}>{modDone}/{mod.lessons.length}</span>
+                    <span style={{ color:'#7d8590', fontSize:12 }}>{modDone}/{mod.lessons.length}</span>
                     <div style={{ color:'#8b949e', transform: open ? 'rotate(180deg)' : 'none', transition:'transform .2s' }}>
                       <Icon.ChevronDown s={14} />
                     </div>
@@ -119,12 +119,12 @@ function Curriculum({ onNavigate, completed, onOpenTheory }) {
                             background: done ? '#3fb95020' : '#21262d',
                             border: done ? '1.5px solid #3fb950' : '1.5px solid #30363d',
                             display:'flex', alignItems:'center', justifyContent:'center',
-                            color: done ? '#3fb950' : '#484f58',
+                            color: done ? '#3fb950' : '#7d8590',
                           }}>
                             {done ? <Icon.Check s={11} /> : (
                               isTheory
-                                ? <span style={{ fontSize:9, fontWeight:700, color:'#484f58' }}>T</span>
-                                : <span style={{ width:6, height:6, borderRadius:'50%', background:'#484f58', display:'block' }} />
+                                ? <span style={{ fontSize:9, fontWeight:700, color:'#7d8590' }}>T</span>
+                                : <span style={{ width:6, height:6, borderRadius:'50%', background:'#7d8590', display:'block' }} />
                             )}
                           </div>
 
@@ -138,7 +138,7 @@ function Curriculum({ onNavigate, completed, onOpenTheory }) {
                           {/* Right labels */}
                           <div style={{ display:'flex', alignItems:'center', gap:8, flexShrink:0 }}>
                             {isTheory && (
-                              <span style={{ fontSize:10.5, color:'#484f58', background:'#21262d', padding:'2px 7px', borderRadius:4, fontWeight:600 }}>
+                              <span style={{ fontSize:10.5, color:'#7d8590', background:'#21262d', padding:'2px 7px', borderRadius:4, fontWeight:600 }}>
                                 THEORY
                               </span>
                             )}

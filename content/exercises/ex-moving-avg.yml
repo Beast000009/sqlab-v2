@@ -1,0 +1,90 @@
+id: ex-moving-avg
+title: 3-Row Moving Average Salary
+difficulty: hard
+topic: Window Functions
+tables: [employees]
+description: |
+  <p>A <strong>moving average</strong> smooths a sequence by averaging each value with its neighbors.</p>
+  <p>Compute a 3-row moving average of salary, where each row covers itself and the <strong>2 preceding rows</strong> when ordered by salary ascending.</p>
+  <p>Return <code>name</code>, <code>salary</code>, and <code>moving_avg</code> (rounded to the nearest integer).</p>
+hints:
+  - label: Conceptual
+    html: |
+      <p>A window function with a <strong>frame clause</strong> controls exactly which rows are included in each calculation.</p>
+      <p><code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> means: the current row, plus the 2 rows immediately before it in the ordered set.</p>
+      <p>The first row averages only itself (no preceding rows yet). The second row averages 2 rows. From the third row onward, it averages a full window of 3.</p>
+  - label: Structural
+    html: |
+      <pre>AVG(salary) OVER (
+        ORDER BY salary
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+      )</pre>
+      <p>Place this inside your <code>SELECT</code> and wrap with <code>ROUND(...)</code>.</p>
+  - label: Spoiler
+    html: |
+      <pre>SELECT
+        name,
+        salary,
+        ROUND(AVG(salary) OVER (
+          ORDER BY salary
+          ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+        )) AS moving_avg
+      FROM employees
+      ORDER BY salary;</pre>
+starterCode: |
+  SELECT
+    name,
+    salary,
+    ROUND(AVG(salary) OVER (
+      ORDER BY salary
+      -- Add the frame clause here
+    )) AS moving_avg
+  FROM employees
+  ORDER BY salary;
+solution: |
+  SELECT
+    name,
+    salary,
+    ROUND(AVG(salary) OVER (
+      ORDER BY salary
+      ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    )) AS moving_avg
+  FROM employees
+  ORDER BY salary;
+successMsg: Moving window aggregate mastered!
+validate:
+  row_count: 7
+  required_columns: [name, salary, moving_avg]
+
+editorial: |
+  ## Approach
+  Add a `ROWS BETWEEN` frame clause to restrict the window to 3 physical rows.
+
+  ```sql
+  SELECT
+    name,
+    salary,
+    ROUND(AVG(salary) OVER (
+      ORDER BY salary
+      ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    )) AS moving_avg
+  FROM employees
+  ORDER BY salary;
+  ```
+
+  ## Why the frame clause matters
+  Without a frame clause, `OVER (ORDER BY salary)` implicitly uses `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` — that's a **cumulative** average, not a moving one.
+
+  The frame clause gives you precise control over which rows contribute to each calculation.
+
+  ## ROWS vs RANGE
+  - `ROWS BETWEEN N PRECEDING AND CURRENT ROW` — counts **physical row positions**. Reliable even with ties.
+  - `RANGE BETWEEN N PRECEDING AND CURRENT ROW` — counts rows within a **value range**. Surprising with ties.
+  - For moving averages, always use `ROWS`.
+
+  ## Gotchas
+  - The first 2 rows have fewer than 3 preceding rows — Postgres handles this gracefully by averaging whatever's available.
+  - `ROUND()` returns `DOUBLE PRECISION` from `AVG()`, which may surprise type-strict contexts. Cast with `::NUMERIC` if needed.
+
+  ## Real-world use
+  Moving averages are fundamental in time-series analysis: smoothing daily revenue, rolling 7-day active users, stock price trends.

@@ -1,69 +1,48 @@
 // components/SQLEditor.jsx — shared SQL editor + table components
 
-const { useRef, useEffect, useCallback } = React;
+import CodeMirror from '@uiw/react-codemirror';
+import { sql, PostgreSQL } from '@codemirror/lang-sql';
+import { oneDark } from '@codemirror/theme-one-dark';
+import { keymap, EditorView } from '@codemirror/view';
+import { Prec } from '@codemirror/state';
 
-// ─── SQL EDITOR (dual-layer textarea) ───────────────────────
-function SQLEditor({ value, onChange, height = 220, readOnly = false, onRun }) {
-  const taRef  = useRef(null);
-  const preRef = useRef(null);
-  const pendingCursor = useRef(null);
+const { useMemo } = React;
 
-  // Sync scroll: textarea → highlight pre
-  useEffect(() => {
-    const ta = taRef.current, pre = preRef.current;
-    if (!ta || !pre) return;
-    const sync = () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; };
-    ta.addEventListener('scroll', sync);
-    return () => ta.removeEventListener('scroll', sync);
-  }, []);
+// ─── SQL EDITOR (CodeMirror 6) ──────────────────────────────
+function SQLEditor({ value, onChange, height = 220, readOnly = false, onRun, ariaLabel = 'SQL query editor' }) {
+  const cssHeight = typeof height === 'number' ? `${height}px` : height;
 
-  // Apply pending cursor after render
-  useEffect(() => {
-    if (pendingCursor.current !== null && taRef.current) {
-      taRef.current.selectionStart = taRef.current.selectionEnd = pendingCursor.current;
-      pendingCursor.current = null;
-    }
-  });
+  // Ctrl/Cmd+Enter runs the query (highest precedence so it wins over defaults).
+  const runKeymap = useMemo(() => Prec.highest(keymap.of([{
+    key: 'Mod-Enter',
+    preventDefault: true,
+    run: () => { if (onRun) onRun(); return true; },
+  }])), [onRun]);
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      const s = e.target.selectionStart, end = e.target.selectionEnd;
-      const next = value.slice(0, s) + '  ' + value.slice(end);
-      pendingCursor.current = s + 2;
-      onChange(next);
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      e.preventDefault();
-      onRun && onRun();
-    }
-  };
-
-  const highlighted = window.highlightSQL(value) + '\n';
+  const extensions = useMemo(() => [
+    sql({ dialect: PostgreSQL, upperCaseKeywords: true }),
+    runKeymap,
+    EditorView.lineWrapping,
+    EditorView.contentAttributes.of({ 'aria-label': ariaLabel }),
+    EditorView.theme({
+      '&': { fontSize: '13.5px', background: 'var(--bg)' },
+      '.cm-content': { fontFamily: "'JetBrains Mono', monospace" },
+      '.cm-gutters': { background: 'var(--bg)', border: 'none', color: 'var(--text-mute)' },
+      '&.cm-focused': { outline: 'none' },
+    }),
+  ], [runKeymap, ariaLabel]);
 
   return (
-    <div style={{ position:'relative', height, fontFamily:"'JetBrains Mono',monospace", fontSize:13.5, lineHeight:'1.75', borderRadius:6, overflow:'hidden', background:'#080c12' }}>
-      <pre
-        ref={preRef}
-        aria-hidden="true"
-        style={{ position:'absolute', inset:0, margin:0, padding:'12px 16px', overflow:'hidden',
-                 whiteSpace:'pre-wrap', wordBreak:'break-word', color:'#e6edf3',
-                 pointerEvents:'none', zIndex:1, background:'transparent' }}
-        dangerouslySetInnerHTML={{ __html: highlighted }}
-      />
-      <textarea
-        ref={taRef}
+    <div style={{ height: cssHeight, overflow: 'hidden', borderRadius: 6, background: 'var(--bg)' }}>
+      <CodeMirror
         value={value}
-        onChange={e => onChange(e.target.value)}
-        onKeyDown={handleKeyDown}
+        height={cssHeight}
         readOnly={readOnly}
-        spellCheck={false}
-        autoComplete="off"
-        style={{ position:'absolute', inset:0, padding:'12px 16px',
-                 background:'transparent', color:'transparent', caretColor:'#e6edf3',
-                 border:'none', outline:'none', resize:'none',
-                 fontFamily:'inherit', fontSize:'inherit', lineHeight:'inherit',
-                 whiteSpace:'pre-wrap', wordBreak:'break-word', overflow:'auto', zIndex:2 }}
+        theme={oneDark}
+        extensions={extensions}
+        basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: !readOnly,
+                      autocompletion: true, bracketMatching: true, closeBrackets: true }}
+        onChange={(v) => onChange(v)}
       />
     </div>
   );
@@ -72,7 +51,7 @@ function SQLEditor({ value, onChange, height = 220, readOnly = false, onRun }) {
 // ─── DATA TABLE (query results) ─────────────────────────────
 function DataTable({ columns, rows, maxRows = 200 }) {
   if (!columns || columns.length === 0) {
-    return <div style={{ padding:'24px', color:'#484f58', fontSize:13, textAlign:'center', fontFamily:"'JetBrains Mono',monospace" }}>No columns returned</div>;
+    return <div style={{ padding:'24px', color:'#7d8590', fontSize:13, textAlign:'center', fontFamily:"'JetBrains Mono',monospace" }}>No columns returned</div>;
   }
   const displayed = rows.slice(0, maxRows);
   return (
@@ -97,7 +76,7 @@ function DataTable({ columns, rows, maxRows = 200 }) {
                 const val = row[col];
                 return (
                   <td key={col} style={{ padding:'6px 14px', borderBottom:'1px solid #21262d',
-                                         color: val === null ? '#484f58' : '#e6edf3',
+                                         color: val === null ? '#7d8590' : '#e6edf3',
                                          fontStyle: val === null ? 'italic' : 'normal',
                                          whiteSpace:'nowrap', maxWidth:280,
                                          overflow:'hidden', textOverflow:'ellipsis' }}>
@@ -113,7 +92,7 @@ function DataTable({ columns, rows, maxRows = 200 }) {
         </tbody>
       </table>
       {rows.length > maxRows && (
-        <div style={{ padding:'8px 14px', color:'#484f58', fontSize:11.5 }}>
+        <div style={{ padding:'8px 14px', color:'#7d8590', fontSize:11.5 }}>
           … {rows.length - maxRows} more rows not shown
         </div>
       )}

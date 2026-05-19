@@ -54,7 +54,7 @@ function Profile({ userName, onNavigate, completed }) {
             ].map(({ val, label }) => (
               <div key={label} style={{ textAlign:'center' }}>
                 <div style={{ color:'#388bfd', fontSize:24, fontWeight:700 }}>{val}</div>
-                <div style={{ color:'#484f58', fontSize:11.5 }}>{label}</div>
+                <div style={{ color:'#7d8590', fontSize:11.5 }}>{label}</div>
               </div>
             ))}
           </div>
@@ -70,7 +70,7 @@ function Profile({ userName, onNavigate, completed }) {
 
         {/* Completed items */}
         {(completedExList.length + completedChList.length + completedInjList.length) === 0 ? (
-          <div style={{ ...card, textAlign:'center', padding:'48px', color:'#484f58' }}>
+          <div style={{ ...card, textAlign:'center', padding:'48px', color:'#7d8590' }}>
             <div style={{ fontSize:32, marginBottom:12 }}>📋</div>
             <div style={{ fontSize:14, marginBottom:8 }}>No items completed yet</div>
             <button onClick={() => onNavigate('curriculum')} style={{
@@ -94,7 +94,7 @@ function Profile({ userName, onNavigate, completed }) {
                       <Icon.Check s={14} />
                       <span style={{ color:'#e6edf3', fontSize:13.5, flex:1 }}>{ex.title}</span>
                       <DiffBadge level={ex.difficulty} />
-                      <span style={{ color:'#484f58', fontSize:11.5 }}>{ex.topic}</span>
+                      <span style={{ color:'#7d8590', fontSize:11.5 }}>{ex.topic}</span>
                     </div>
                   ))}
                 </div>

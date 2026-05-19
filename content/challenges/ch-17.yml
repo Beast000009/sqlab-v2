@@ -1,0 +1,63 @@
+id: ch-17
+title: Department Budget Efficiency
+difficulty: hard
+topic: GROUP BY
+tables: [employees, departments]
+solvedBy: 804
+description: |
+  <p>Analyse how much of each department's budget is consumed by salaries.</p>
+  <p>Return <code>department</code>, <code>headcount</code> (number of employees), <code>total_salary</code>, <code>budget</code>, and <code>salary_pct</code> — total salary as a percentage of budget, rounded to 1 decimal place.</p>
+  <p>Order by <code>salary_pct</code> descending.</p>
+hint: "LEFT JOIN departments → employees, GROUP BY d.name, d.budget. Compute ROUND(SUM(salary) * 100.0 / budget, 1) for the percentage."
+starterCode: |
+  SELECT
+    d.name AS department,
+    COUNT(e.id) AS headcount,
+    SUM(e.salary) AS total_salary,
+    d.budget,
+    ROUND(SUM(e.salary) * 100.0 / d.budget, 1) AS salary_pct
+  FROM departments d
+  LEFT JOIN employees e ON e.dept_id = d.id
+  GROUP BY
+  ORDER BY salary_pct DESC;
+solution: |
+  SELECT
+    d.name AS department,
+    COUNT(e.id) AS headcount,
+    SUM(e.salary) AS total_salary,
+    d.budget,
+    ROUND((SUM(e.salary) * 100.0 / d.budget)::NUMERIC, 1) AS salary_pct
+  FROM departments d
+  LEFT JOIN employees e ON e.dept_id = d.id
+  GROUP BY d.name, d.budget
+  ORDER BY salary_pct DESC;
+successMsg: Budget efficiency report complete!
+validate:
+  row_count: 3
+  required_columns: [department, headcount, total_salary, budget]
+
+editorial: |
+  ## Approach
+  Start from `departments` with a `LEFT JOIN` to `employees`, then aggregate per department.
+
+  ```sql
+  SELECT
+    d.name AS department,
+    COUNT(e.id) AS headcount,
+    SUM(e.salary) AS total_salary,
+    d.budget,
+    ROUND((SUM(e.salary) * 100.0 / d.budget)::NUMERIC, 1) AS salary_pct
+  FROM departments d
+  LEFT JOIN employees e ON e.dept_id = d.id
+  GROUP BY d.name, d.budget
+  ORDER BY salary_pct DESC;
+  ```
+
+  ## Why LEFT JOIN from departments?
+  If you start from `employees` with a regular `JOIN`, departments with zero employees are excluded. `LEFT JOIN` from `departments` preserves all departments even with no staff — correct behaviour for a budget report.
+
+  ## GROUP BY non-aggregated columns
+  `budget` must be in `GROUP BY` because it's a non-aggregated column from `departments`. Since `d.name` functionally determines `d.budget` (it's a primary key), the result is the same either way — but Postgres requires it in `GROUP BY` unless you use the primary key column.
+
+  ## Insight
+  Marketing (75% of budget on salaries) is less efficient than Engineering (57.6%), even though Engineering has more staff — because Engineering has a much larger budget.

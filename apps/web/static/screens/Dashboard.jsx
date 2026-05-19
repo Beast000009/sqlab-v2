@@ -12,8 +12,27 @@ function Dashboard({ userName, onNavigate, completed }) {
   const doneCh  = completed.challenges.size;
   const doneInj = completed.injections.size;
 
+  // SQL Skill Level — weighted score (easy=1, medium=2, hard=3 pts)
+  const sqlScore = Array.from(completed.exercises).reduce((sum, id) => {
+    const ex = EXERCISES[id];
+    return sum + (ex ? (ex.difficulty === 'easy' ? 1 : ex.difficulty === 'medium' ? 2 : 3) : 1);
+  }, 0) + Array.from(completed.challenges).length * 3;
+
+  const LEVELS = [
+    { label: 'Beginner',     min: 0,  color: '#8b949e', bg: '#21262d' },
+    { label: 'Intermediate', min: 10, color: '#3fb950', bg: '#3fb95018' },
+    { label: 'Advanced',     min: 30, color: '#388bfd', bg: '#388bfd18' },
+    { label: 'Expert',       min: 60, color: '#d29922', bg: '#d2992218' },
+  ];
+  const currentLevel = [...LEVELS].reverse().find(l => sqlScore >= l.min) || LEVELS[0];
+  const nextLevel    = LEVELS.find(l => l.min > sqlScore);
+  const progressToNext = nextLevel
+    ? Math.min(100, Math.round((sqlScore - currentLevel.min) / (nextLevel.min - currentLevel.min) * 100))
+    : 100;
+
   // Find "continue" exercise (first incomplete exercise)
-  const allLessons = CURRICULUM.tracks[0].modules.flatMap(m => m.lessons);
+  const tracks = (CURRICULUM && CURRICULUM.tracks) || [];
+  const allLessons = (tracks[0]?.modules || []).flatMap(m => m.lessons);
   const nextLesson = allLessons.find(l => l.type === 'exercise' && !completed.exercises.has(l.exerciseId));
   const nextEx = nextLesson ? EXERCISES[nextLesson.exerciseId] : null;
 
@@ -23,7 +42,7 @@ function Dashboard({ userName, onNavigate, completed }) {
     <div style={{ ...card, padding:'16px 20px', flex:1 }}>
       <div style={{ color: accent, fontSize:26, fontWeight:700, fontFamily:"'DM Sans',sans-serif", lineHeight:1 }}>{val}</div>
       <div style={{ color:'#8b949e', fontSize:12, fontFamily:"'DM Sans',sans-serif", marginTop:4 }}>
-        {label} <span style={{ color:'#484f58' }}>/ {total}</span>
+        {label} <span style={{ color:'#7d8590' }}>/ {total}</span>
       </div>
     </div>
   );
@@ -54,6 +73,35 @@ function Dashboard({ userName, onNavigate, completed }) {
         {statPill('Injection Labs', doneInj, Object.keys(window.INJECTION_LABS||{}).length, '#f97316')}
       </div>
 
+      {/* SQL Skill Level */}
+      <div style={{ marginBottom:28, padding:'18px 22px', background:'#161b22', border:'1px solid #21262d', borderRadius:12 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 }}>
+          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+            <span style={{ fontSize:12, fontWeight:700, color:'#7d8590', textTransform:'uppercase', letterSpacing:.5 }}>SQL Level</span>
+            <span style={{ padding:'3px 10px', borderRadius:20, fontSize:12, fontWeight:700,
+                            background: currentLevel.bg, color: currentLevel.color }}>
+              {currentLevel.label}
+            </span>
+          </div>
+          <span style={{ color:'#7d8590', fontSize:12 }}>{sqlScore} XP</span>
+        </div>
+        <div style={{ height:5, background:'#21262d', borderRadius:99, overflow:'hidden', marginBottom:6 }}>
+          <div style={{ width:`${progressToNext}%`, height:'100%', background: currentLevel.color,
+                         borderRadius:99, transition:'width .6s' }} />
+        </div>
+        {nextLevel ? (
+          <div style={{ color:'#7d8590', fontSize:12 }}>
+            {nextLevel.min - sqlScore} XP to{' '}
+            <span style={{ color: nextLevel.color, fontWeight:600 }}>{nextLevel.label}</span>
+            {' '}· earn XP by completing exercises (easy=1, medium=2, hard=3)
+          </div>
+        ) : (
+          <div style={{ color: currentLevel.color, fontSize:12, fontWeight:600 }}>
+            Maximum level reached! You are a SQL Expert.
+          </div>
+        )}
+      </div>
+
       {/* Continue learning */}
       {nextEx && (
         <div style={{ marginBottom:28 }}>
@@ -76,7 +124,7 @@ function Dashboard({ userName, onNavigate, completed }) {
                 <div style={{ color:'#e6edf3', fontWeight:600, fontSize:15, marginBottom:2 }}>{nextEx.title}</div>
                 <div style={{ display:'flex', gap:8, alignItems:'center' }}>
                   <DiffBadge level={nextEx.difficulty} />
-                  <span style={{ color:'#484f58', fontSize:12 }}>{nextEx.topic}</span>
+                  <span style={{ color:'#7d8590', fontSize:12 }}>{nextEx.topic}</span>
                 </div>
               </div>
             </div>
@@ -92,7 +140,7 @@ function Dashboard({ userName, onNavigate, completed }) {
         <h2 style={{ margin:'0 0 12px', fontSize:13, fontWeight:600, color:'#8b949e',
                      textTransform:'uppercase', letterSpacing:.5 }}>Learning Tracks</h2>
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
-          {CURRICULUM.tracks.map(track => {
+          {tracks.map(track => {
             const allLessons = track.modules.flatMap(m => m.lessons).filter(l => l.type === 'exercise' || l.type === 'injection');
             const done = allLessons.filter(l =>
               (l.type === 'exercise' && completed.exercises.has(l.exerciseId)) ||
@@ -114,7 +162,7 @@ function Dashboard({ userName, onNavigate, completed }) {
                                  borderRadius:10, display:'flex', alignItems:'center', justifyContent:'center' }}>
                     {track.id === 'sql' ? '📊' : '⚡'}
                   </div>
-                  <span style={{ color: pct === 100 ? '#3fb950' : '#484f58', fontSize:12, fontWeight:600 }}>
+                  <span style={{ color: pct === 100 ? '#3fb950' : '#7d8590', fontSize:12, fontWeight:600 }}>
                     {done}/{allLessons.length} done
                   </span>
                 </div>
@@ -156,7 +204,7 @@ function Dashboard({ userName, onNavigate, completed }) {
                 )}
               </div>
               <div style={{ color:'#e6edf3', fontWeight:600, fontSize:13.5, lineHeight:1.4 }}>{ch.title}</div>
-              <div style={{ color:'#484f58', fontSize:11.5, fontFamily:"'DM Sans',sans-serif" }}>
+              <div style={{ color:'#7d8590', fontSize:11.5, fontFamily:"'DM Sans',sans-serif" }}>
                 {ch.solvedBy.toLocaleString()} solvers
               </div>
             </button>

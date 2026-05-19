@@ -1,0 +1,126 @@
+id: ex-quartile
+title: Salary Quartile Classification with NTILE
+difficulty: hard
+topic: Window Functions
+tables: [employees]
+description: |
+  <p><strong>NTILE(N)</strong> divides an ordered result set into N equal buckets, numbered 1 through N. It's the standard SQL tool for percentile banding and segmentation.</p>
+  <p>Classify each employee into a salary quartile. Return <code>name</code>, <code>salary</code>, <code>quartile</code> (1–4), and <code>quartile_label</code>:</p>
+  <ul>
+    <li>1 → <code>'Bottom 25%'</code></li>
+    <li>2 → <code>'Lower-Mid 25%'</code></li>
+    <li>3 → <code>'Upper-Mid 25%'</code></li>
+    <li>4 → <code>'Top 25%'</code></li>
+  </ul>
+  <p>Order by <code>salary</code> ascending.</p>
+hints:
+  - label: Conceptual
+    html: |
+      <p><code>NTILE(4) OVER (ORDER BY salary)</code> assigns each row a number from 1 to 4. With 7 employees, the first 3 buckets get 2 rows each, the last gets 1 (extra rows fill the lowest buckets first).</p>
+      <p>You can then <code>CASE</code> on that number to produce a readable label.</p>
+  - label: Structural
+    html: |
+      <pre>SELECT
+        name,
+        salary,
+        NTILE(4) OVER (ORDER BY salary) AS quartile,
+        CASE NTILE(4) OVER (ORDER BY salary)
+          WHEN 1 THEN 'Bottom 25%'
+          WHEN 2 THEN ...
+        END AS quartile_label
+      FROM employees
+      ORDER BY salary;</pre>
+  - label: Spoiler
+    html: |
+      <pre>SELECT
+        name,
+        salary,
+        NTILE(4) OVER (ORDER BY salary) AS quartile,
+        CASE NTILE(4) OVER (ORDER BY salary)
+          WHEN 1 THEN 'Bottom 25%'
+          WHEN 2 THEN 'Lower-Mid 25%'
+          WHEN 3 THEN 'Upper-Mid 25%'
+          WHEN 4 THEN 'Top 25%'
+        END AS quartile_label
+      FROM employees
+      ORDER BY salary;</pre>
+starterCode: |
+  SELECT
+    name,
+    salary,
+    NTILE(4) OVER (ORDER BY salary) AS quartile,
+    CASE NTILE(4) OVER (ORDER BY salary)
+      WHEN 1 THEN 'Bottom 25%'
+      -- Add WHEN 2, 3, 4 here
+    END AS quartile_label
+  FROM employees
+  ORDER BY salary;
+solution: |
+  SELECT
+    name,
+    salary,
+    NTILE(4) OVER (ORDER BY salary) AS quartile,
+    CASE NTILE(4) OVER (ORDER BY salary)
+      WHEN 1 THEN 'Bottom 25%'
+      WHEN 2 THEN 'Lower-Mid 25%'
+      WHEN 3 THEN 'Upper-Mid 25%'
+      WHEN 4 THEN 'Top 25%'
+    END AS quartile_label
+  FROM employees
+  ORDER BY salary;
+successMsg: Quartile classification complete — NTILE mastered!
+validate:
+  row_count: 7
+  required_columns: [name, salary, quartile, quartile_label]
+
+editorial: |
+  ## Approach
+  `NTILE(N)` assigns a bucket number. `CASE` converts the number to a label.
+
+  ```sql
+  SELECT
+    name,
+    salary,
+    NTILE(4) OVER (ORDER BY salary) AS quartile,
+    CASE NTILE(4) OVER (ORDER BY salary)
+      WHEN 1 THEN 'Bottom 25%'
+      WHEN 2 THEN 'Lower-Mid 25%'
+      WHEN 3 THEN 'Upper-Mid 25%'
+      WHEN 4 THEN 'Top 25%'
+    END AS quartile_label
+  FROM employees
+  ORDER BY salary;
+  ```
+
+  ## How NTILE distributes rows
+  With 7 rows and 4 buckets: `7 / 4 = 1` remainder `3`. The first 3 buckets get `ceil(7/4) = 2` rows; the last gets 1.
+
+  | Quartile | Employees |
+  |---|---|
+  | Q1 (Bottom 25%) | David 65k, Bob 72k |
+  | Q2 (Lower-Mid) | Eva 78k, Carol 88k |
+  | Q3 (Upper-Mid) | Frank 92k, Alice 95k |
+  | Q4 (Top 25%) | Grace 105k |
+
+  ## NTILE vs PERCENTILE_CONT
+  - `NTILE(4)` assigns a **bucket label** to each row — use for segmentation/classification.
+  - `PERCENTILE_CONT(0.25)` returns the **value** at the 25th percentile — use for finding cut-off points.
+
+  ## Avoiding NTILE repetition
+  Computing `NTILE(4) OVER (ORDER BY salary)` twice is valid SQL but evaluates the window twice. For complex cases, factor it into a CTE:
+  ```sql
+  WITH buckets AS (
+    SELECT name, salary, NTILE(4) OVER (ORDER BY salary) AS quartile
+    FROM employees
+  )
+  SELECT name, salary, quartile,
+    CASE quartile WHEN 1 THEN 'Bottom 25%' ... END AS quartile_label
+  FROM buckets ORDER BY salary;
+  ```
+
+  ## Gotchas
+  - NTILE requires `ORDER BY` in the window — `NTILE(4) OVER ()` is a syntax error.
+  - Ties are broken by physical row order (non-deterministic unless you add a unique tiebreaker).
+
+  ## Real-world use
+  Quartile classification is used in: compensation benchmarking (pay bands), customer segmentation (RFM quartiles), academic grading, A/B test percentile bucketing.

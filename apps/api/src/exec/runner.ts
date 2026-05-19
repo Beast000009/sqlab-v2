@@ -3,12 +3,81 @@ import type { ContentBundle, Problem, TestCase } from '../content-loader.js';
 
 const { Pool } = pg;
 
-const pool = new Pool({
-  connectionString:
-    process.env.DATABASE_URL ?? 'postgres://sqlab:sqlab@sandbox-pg:5432/sqlab',
+const ADMIN_URL =
+  process.env.DATABASE_URL ?? 'postgres://sqlab:sqlab@sandbox-pg:5432/sqlab';
+
+// Per-connection cap. `SET LOCAL` only works inside an explicit transaction;
+// each pool.query() runs autocommit, so set it session-wide on connect instead.
+const STATEMENT_TIMEOUT_MS = Number(process.env.SANDBOX_STATEMENT_TIMEOUT_MS ?? 5000);
+
+const SANDBOX_ROLE = 'sqlab_sandbox';
+// Login password for the low-privilege exec role. Restricted charset so it can
+// be safely inlined into the bootstrap DDL (CREATE ROLE has no bind params).
+const SANDBOX_PASSWORD = process.env.SANDBOX_DB_PASSWORD ?? 'sandbox';
+if (!/^[A-Za-z0-9_-]{1,64}$/.test(SANDBOX_PASSWORD)) {
+  throw new Error('SANDBOX_DB_PASSWORD must match ^[A-Za-z0-9_-]{1,64}$');
+}
+
+function deriveUserUrl(adminUrl: string): string {
+  const u = new URL(adminUrl);
+  u.username = SANDBOX_ROLE;
+  u.password = SANDBOX_PASSWORD;
+  return u.toString();
+}
+const DB_NAME = new URL(ADMIN_URL).pathname.replace(/^\//, '') || 'sqlab';
+
+// Admin pool: authenticates as the bootstrap superuser. Used ONLY for trusted
+// server-side work — schema clone/seed/drop, grants, role bootstrap.
+const pool = new Pool({ connectionString: ADMIN_URL, max: 10, idleTimeoutMillis: 30_000 });
+pool.on('connect', (c) => {
+  c.query(`SET statement_timeout = ${STATEMENT_TIMEOUT_MS}`).catch(() => {});
+});
+
+// User pool: authenticates as a NOSUPERUSER role. All untrusted, user-submitted
+// SQL runs here, so COPY...FROM PROGRAM, pg_read_file, CREATE ROLE, etc. fail at
+// the engine level regardless of the (defense-in-depth) regex denylist.
+const userPool = new Pool({
+  connectionString: deriveUserUrl(ADMIN_URL),
   max: 10,
   idleTimeoutMillis: 30_000,
 });
+userPool.on('connect', (c) => {
+  c.query(`SET statement_timeout = ${STATEMENT_TIMEOUT_MS}`).catch(() => {});
+});
+
+// Idempotently create the low-priv role and harden it. Runs as admin at startup.
+async function ensureSandboxRole(): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query(`
+      DO $$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${SANDBOX_ROLE}') THEN
+          CREATE ROLE ${SANDBOX_ROLE} LOGIN PASSWORD '${SANDBOX_PASSWORD}'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+        ELSE
+          ALTER ROLE ${SANDBOX_ROLE} WITH LOGIN PASSWORD '${SANDBOX_PASSWORD}'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+        END IF;
+      END $$;
+    `);
+    await client.query(`GRANT CONNECT ON DATABASE "${DB_NAME}" TO ${SANDBOX_ROLE}`);
+    await client.query(`ALTER ROLE ${SANDBOX_ROLE} SET statement_timeout = ${STATEMENT_TIMEOUT_MS}`);
+  } finally {
+    client.release();
+  }
+}
+
+// Grant the sandbox role full rights on ONE throwaway schema only. It has no
+// USAGE on template (tpl_*) or other run_* schemas, so runs are isolated.
+async function grantSchemaToSandbox(client: pg.PoolClient, schema: string): Promise<void> {
+  await client.query(`GRANT USAGE, CREATE ON SCHEMA "${schema}" TO ${SANDBOX_ROLE}`);
+  await client.query(`GRANT ALL ON ALL TABLES IN SCHEMA "${schema}" TO ${SANDBOX_ROLE}`);
+  await client.query(`GRANT ALL ON ALL SEQUENCES IN SCHEMA "${schema}" TO ${SANDBOX_ROLE}`);
+  await client.query(
+    `ALTER DEFAULT PRIVILEGES IN SCHEMA "${schema}" GRANT ALL ON TABLES TO ${SANDBOX_ROLE}`,
+  );
+}
 
 const FORBIDDEN_PATTERNS = [
   /\bpg_sleep\s*\(/i,
@@ -45,6 +114,7 @@ async function buildTemplateSchemas(content: ContentBundle): Promise<void> {
     await client.query(`SET search_path TO sandbox_playground`);
     await client.query(DEFAULT_PLAYGROUND_SQL);
     await client.query(`SET search_path TO public`);
+    await grantSchemaToSandbox(client, 'sandbox_playground');
   } finally {
     client.release();
   }
@@ -140,6 +210,7 @@ export interface RunResult {
 
 export async function initSandbox(content: ContentBundle): Promise<void> {
   await waitForDb();
+  await ensureSandboxRole();
   await buildTemplateSchemas(content);
 }
 
@@ -158,7 +229,7 @@ async function waitForDb(): Promise<void> {
 }
 
 export async function shutdownSandbox(): Promise<void> {
-  await pool.end();
+  await Promise.allSettled([pool.end(), userPool.end()]);
 }
 
 /**
@@ -216,16 +287,24 @@ export async function runForProblem(
   }
 
   const runSchema = `run_${problem.id.replace(/-/g, '_')}_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
-  const client = await pool.connect();
+  const admin = await pool.connect();
   const t0 = Date.now();
   try {
-    await client.query(bareCloneSchemaSql(problem.schemaName, runSchema));
-    await client.query(`SET search_path TO "${runSchema}", public`);
-    await client.query('SET LOCAL statement_timeout = 2000');
-    const result = await client.query(userSql);
-    const runtimeMs = Date.now() - t0;
-    const final = pickFinalResult(result);
-    return { success: true, columns: final.columns, rows: final.rows, rowCount: final.rowCount, runtimeMs };
+    // Trusted: clone the template + grant the throwaway schema to the low-priv role.
+    await admin.query(bareCloneSchemaSql(problem.schemaName, runSchema));
+    await grantSchemaToSandbox(admin, runSchema);
+
+    // Untrusted: run user SQL as the NOSUPERUSER role, scoped to the run schema.
+    const user = await userPool.connect();
+    try {
+      await user.query(`SET search_path TO "${runSchema}", public`);
+      const result = await user.query(userSql);
+      const runtimeMs = Date.now() - t0;
+      const final = pickFinalResult(result);
+      return { success: true, columns: final.columns, rows: final.rows, rowCount: final.rowCount, runtimeMs };
+    } finally {
+      user.release();
+    }
   } catch (err: any) {
     return {
       success: false,
@@ -237,10 +316,9 @@ export async function runForProblem(
     };
   } finally {
     try {
-      await client.query(`DROP SCHEMA IF EXISTS "${runSchema}" CASCADE`);
-      await client.query(`SET search_path TO public`);
+      await admin.query(`DROP SCHEMA IF EXISTS "${runSchema}" CASCADE`);
     } catch {}
-    client.release();
+    admin.release();
   }
 }
 
@@ -258,22 +336,31 @@ export async function runOnPlayground(userSql: string): Promise<RunResult> {
   if (forbid) {
     return { success: false, columns: [], rows: [], rowCount: 0, runtimeMs: 0, error: forbid };
   }
-  const client = await pool.connect();
+  const admin = await pool.connect();
   const t0 = Date.now();
   try {
-    // Self-heal: if the user dropped a seed table, re-seed before running their query.
-    if (!(await playgroundSeedIntact(client))) {
-      await client.query(`DROP SCHEMA IF EXISTS sandbox_playground CASCADE`);
-      await client.query(`CREATE SCHEMA sandbox_playground`);
-      await client.query(`SET search_path TO sandbox_playground`);
-      await client.query(DEFAULT_PLAYGROUND_SQL);
+    // Trusted self-heal: if the user dropped a seed table, re-seed (as admin)
+    // before running their query, then re-grant to the low-priv role.
+    if (!(await playgroundSeedIntact(admin))) {
+      await admin.query(`DROP SCHEMA IF EXISTS sandbox_playground CASCADE`);
+      await admin.query(`CREATE SCHEMA sandbox_playground`);
+      await admin.query(`SET search_path TO sandbox_playground`);
+      await admin.query(DEFAULT_PLAYGROUND_SQL);
+      await admin.query(`SET search_path TO public`);
+      await grantSchemaToSandbox(admin, 'sandbox_playground');
     }
-    await client.query(`SET search_path TO sandbox_playground, public`);
-    await client.query('SET LOCAL statement_timeout = 2000');
-    const result = await client.query(userSql);
-    const runtimeMs = Date.now() - t0;
-    const final = pickFinalResult(result);
-    return { success: true, columns: final.columns, rows: final.rows, rowCount: final.rowCount, runtimeMs };
+
+    // Untrusted: run user SQL as the NOSUPERUSER role.
+    const user = await userPool.connect();
+    try {
+      await user.query(`SET search_path TO sandbox_playground, public`);
+      const result = await user.query(userSql);
+      const runtimeMs = Date.now() - t0;
+      const final = pickFinalResult(result);
+      return { success: true, columns: final.columns, rows: final.rows, rowCount: final.rowCount, runtimeMs };
+    } finally {
+      user.release();
+    }
   } catch (err: any) {
     return {
       success: false,
@@ -284,10 +371,7 @@ export async function runOnPlayground(userSql: string): Promise<RunResult> {
       error: err.message ?? String(err),
     };
   } finally {
-    try {
-      await client.query(`SET search_path TO public`);
-    } catch {}
-    client.release();
+    admin.release();
   }
 }
 
@@ -299,6 +383,7 @@ export async function resetPlayground(): Promise<void> {
     await client.query(`SET search_path TO sandbox_playground`);
     await client.query(DEFAULT_PLAYGROUND_SQL);
     await client.query(`SET search_path TO public`);
+    await grantSchemaToSandbox(client, 'sandbox_playground');
   } finally {
     client.release();
   }

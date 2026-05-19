@@ -1,0 +1,105 @@
+id: ex-partition-pct
+title: Percentage of Total Revenue by Category
+difficulty: hard
+topic: Window Functions
+tables: [orders, products]
+description: |
+  <p>Calculate what percentage of total order revenue each product <strong>category</strong> contributes.</p>
+  <p>Return <code>category</code>, <code>revenue</code> (sum of order totals, ROUND to 2 decimals), and <code>pct_of_total</code> (category revenue as % of grand total, ROUND to 1 decimal).</p>
+  <p>Order by <code>revenue</code> descending.</p>
+  <p class="ex-note">Key pattern: a window function with <code>OVER ()</code> — no <code>PARTITION BY</code>, no <code>ORDER BY</code> — sees <em>all rows</em> in the result set. Combined with <code>GROUP BY</code>, this lets you divide a group total by the grand total in a single query.</p>
+hints:
+  - label: Conceptual
+    html: |
+      <p>After <code>GROUP BY category</code>, you have one row per category with its revenue. You need to divide each row's revenue by the <strong>sum of all revenues</strong>.</p>
+      <p><code>SUM(SUM(o.total)) OVER ()</code> is the trick: the inner <code>SUM</code> is the group aggregate, and the outer <code>SUM(...) OVER ()</code> sums all the group totals — giving the grand total across all categories.</p>
+  - label: Structural
+    html: |
+      <pre>SELECT
+        p.category,
+        ROUND(SUM(o.total)::NUMERIC, 2) AS revenue,
+        ROUND(
+          (SUM(o.total) * 100.0
+           / SUM(SUM(o.total)) OVER ())::NUMERIC,
+          1
+        ) AS pct_of_total
+      FROM orders o JOIN products p ...
+      GROUP BY p.category;</pre>
+  - label: Spoiler
+    html: |
+      <pre>SELECT
+        p.category,
+        ROUND(SUM(o.total)::NUMERIC, 2) AS revenue,
+        ROUND(
+          (SUM(o.total) * 100.0 / SUM(SUM(o.total)) OVER ())::NUMERIC,
+          1
+        ) AS pct_of_total
+      FROM orders o
+      JOIN products p ON p.id = o.product_id
+      GROUP BY p.category
+      ORDER BY revenue DESC;</pre>
+starterCode: |
+  SELECT
+    p.category,
+    ROUND(SUM(o.total)::NUMERIC, 2) AS revenue,
+    ROUND(
+      (SUM(o.total) * 100.0 / /* grand total here */)::NUMERIC,
+      1
+    ) AS pct_of_total
+  FROM orders o
+  JOIN products p ON p.id = o.product_id
+  GROUP BY p.category
+  ORDER BY revenue DESC;
+solution: |
+  SELECT
+    p.category,
+    ROUND(SUM(o.total)::NUMERIC, 2) AS revenue,
+    ROUND(
+      (SUM(o.total) * 100.0 / SUM(SUM(o.total)) OVER ())::NUMERIC,
+      1
+    ) AS pct_of_total
+  FROM orders o
+  JOIN products p ON p.id = o.product_id
+  GROUP BY p.category
+  ORDER BY revenue DESC;
+successMsg: Percentage of total mastered — window over grouped data!
+validate:
+  row_count: 3
+  required_columns: [category, revenue, pct_of_total]
+
+editorial: |
+  ## Approach
+  Use `SUM(SUM(col)) OVER ()` — a nested aggregate inside a window function — to get the grand total.
+
+  ```sql
+  SELECT
+    p.category,
+    ROUND(SUM(o.total)::NUMERIC, 2) AS revenue,
+    ROUND(
+      (SUM(o.total) * 100.0 / SUM(SUM(o.total)) OVER ())::NUMERIC,
+      1
+    ) AS pct_of_total
+  FROM orders o
+  JOIN products p ON p.id = o.product_id
+  GROUP BY p.category
+  ORDER BY revenue DESC;
+  ```
+
+  ## How SUM(SUM(col)) OVER () works
+  SQL evaluates `GROUP BY` before window functions. After grouping, there are 3 rows (one per category). The inner `SUM(o.total)` computed each group's total. The outer `SUM(...) OVER ()` sums those 3 group totals with no partition — the entire post-group result set is one window — giving the grand total.
+
+  ## Alternative: subquery
+  ```sql
+  (SELECT SUM(total) FROM orders)
+  ```
+  This also works as the denominator and avoids nested aggregates. It's clearer to some readers, but it hits the `orders` table twice.
+
+  ## Precision tip
+  Multiply by `100.0` (float) not `100` (integer) before dividing, or cast to `::NUMERIC`. Integer division truncates: `99 / 854 = 0`.
+
+  ## Variants
+  - **Within-group percentage**: Add `PARTITION BY p.category` to the window to get each product's share of its own category.
+  - **Cumulative percentage**: Add `ORDER BY revenue DESC` to the window for a running % (pareto chart data).
+
+  ## Real-world use
+  Percentage-of-total is one of the most-requested analytics patterns: product revenue share, traffic source breakdown, team budget allocation.

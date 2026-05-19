@@ -8,7 +8,7 @@ function TheoryModal({ lessonId, onClose }) {
       <div style={{ position:'fixed', inset:0, zIndex:200, background:'#080c12', overflow:'auto',
                      display:'flex', alignItems:'center', justifyContent:'center', fontFamily:"'DM Sans',sans-serif" }}>
         <div style={{ textAlign:'center' }}>
-          <div style={{ color:'#484f58', fontSize:14, marginBottom:16 }}>Theory content coming soon.</div>
+          <div style={{ color:'#7d8590', fontSize:14, marginBottom:16 }}>Theory content coming soon.</div>
           <button onClick={onClose} style={{ padding:'9px 22px', background:'#388bfd', border:'none',
             borderRadius:8, color:'#fff', fontSize:14, cursor:'pointer', fontFamily:"'DM Sans',sans-serif" }}>
             ← Back
@@ -29,11 +29,11 @@ function TheoryModal({ lessonId, onClose }) {
         return <h3 key={i} style={{ margin:'28px 0 12px', color:'#e6edf3', fontSize:18, fontWeight:700 }}>{s.text}</h3>;
       case 'text':
         return <p key={i} style={{ margin:'0 0 16px', color:'#8b949e', fontSize:14.5, lineHeight:1.75 }}
-                  dangerouslySetInnerHTML={{ __html: s.text }} />;
+                  dangerouslySetInnerHTML={{ __html: window.sanitizeHtml(s.text) }} />;
       case 'code':
         return (
           <div key={i} style={{ marginBottom:20 }}>
-            {s.label && <div style={{ color:'#484f58', fontSize:11, fontWeight:700, letterSpacing:.5,
+            {s.label && <div style={{ color:'#7d8590', fontSize:11, fontWeight:700, letterSpacing:.5,
                                        textTransform:'uppercase', marginBottom:6, fontFamily:"'DM Sans',sans-serif" }}>
               {s.label}
             </div>}
@@ -47,7 +47,7 @@ function TheoryModal({ lessonId, onClose }) {
         return (
           <ul key={i} style={{ margin:'0 0 20px', paddingLeft:20, color:'#8b949e', fontSize:14.5, lineHeight:1.85 }}>
             {s.items.map((item, j) => (
-              <li key={j} style={{ marginBottom:4 }} dangerouslySetInnerHTML={{ __html: item }} />
+              <li key={j} style={{ marginBottom:4 }} dangerouslySetInnerHTML={{ __html: window.sanitizeHtml(item) }} />
             ))}
           </ul>
         );
@@ -79,7 +79,7 @@ function TheoryModal({ lessonId, onClose }) {
                   <tr key={j}>
                     <td style={{ padding:'9px 14px', borderBottom:'1px solid #21262d', color:'#a5d6ff', fontWeight:600 }}>{row.func}</td>
                     <td style={{ padding:'9px 14px', borderBottom:'1px solid #21262d', color:'#8b949e', fontFamily:"'DM Sans',sans-serif" }}>{row.desc}</td>
-                    <td style={{ padding:'9px 14px', borderBottom:'1px solid #21262d', color:'#484f58', fontSize:12 }}>{row.example}</td>
+                    <td style={{ padding:'9px 14px', borderBottom:'1px solid #21262d', color:'#7d8590', fontSize:12 }}>{row.example}</td>
                   </tr>
                 ))}
               </tbody>
@@ -104,9 +104,9 @@ function TheoryModal({ lessonId, onClose }) {
           ← Curriculum
         </button>
         <div style={{ width:1, height:20, background:'#21262d' }} />
-        <span style={{ color:'#484f58', fontSize:12.5 }}>{content.track}</span>
+        <span style={{ color:'#7d8590', fontSize:12.5 }}>{content.track}</span>
         <div style={{ flex:1 }} />
-        <span style={{ color:'#484f58', fontSize:12, background:'#21262d', padding:'3px 10px', borderRadius:4 }}>
+        <span style={{ color:'#7d8590', fontSize:12, background:'#21262d', padding:'3px 10px', borderRadius:4 }}>
           {content.readTime}
         </span>
       </div>
@@ -129,7 +129,7 @@ function TheoryModal({ lessonId, onClose }) {
                                               fontSize:14, cursor:'pointer', fontWeight:500 }}>
             ← Back to Curriculum
           </button>
-          <span style={{ color:'#484f58', fontSize:12 }}>Press Esc to close</span>
+          <span style={{ color:'#7d8590', fontSize:12 }}>Press Esc to close</span>
         </div>
       </div>
 

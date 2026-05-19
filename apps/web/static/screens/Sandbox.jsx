@@ -24,6 +24,7 @@ ORDER BY e.salary DESC;`;
   const [plan, setPlan]           = useState(null);
   const [planLoading, setPlanLoading] = useState(false);
   const [dialect, setDialect]     = useState(() => localStorage.getItem('sqlab_dialect') || 'postgres');
+  const [refOpen, setRefOpen]     = useState(false);
   React.useEffect(() => { localStorage.setItem('sqlab_dialect', dialect); }, [dialect]);
 
   const tables = Object.keys(DB_SCHEMA);
@@ -36,7 +37,9 @@ ORDER BY e.salary DESC;`;
     setResult(res);
     setStatus(res.success ? 'done' : 'error');
     if (res.success && code.trim()) {
-      setHistory(h => [{ code: code.trim().slice(0, 80) + (code.length > 80 ? '…' : ''), rows: res.rowCount, ts: new Date().toLocaleTimeString() }, ...h.slice(0, 9)]);
+      const full = code.trim();
+      const display = full.length > 80 ? full.slice(0, 80) + '…' : full;
+      setHistory(h => [{ code: full, display, rows: res.rowCount, ts: new Date().toLocaleTimeString() }, ...h.slice(0, 9)]);
     }
   }, [code, dialect]);
 
@@ -57,7 +60,7 @@ ORDER BY e.salary DESC;`;
   const sideW = 200;
 
   return (
-    <div style={{ height:'100vh', display:'flex', flexDirection:'column', overflow:'hidden', fontFamily:"'DM Sans',sans-serif" }}>
+    <div className="sqlab-screen" style={{ height:'100vh', display:'flex', flexDirection:'column', overflow:'hidden', fontFamily:"'DM Sans',sans-serif" }}>
 
       {/* ── Header ── */}
       <div style={{ height:48, background:'#0d1117', borderBottom:'1px solid #21262d',
@@ -66,7 +69,7 @@ ORDER BY e.salary DESC;`;
           <Icon.Grid s={16} />
           <span style={{ color:'#e6edf3', fontWeight:700, fontSize:14 }}>SQL Sandbox</span>
         </div>
-        <div style={{ color:'#484f58', fontSize:12.5 }}>— Free-form query playground</div>
+        <div style={{ color:'#7d8590', fontSize:12.5 }}>— Free-form query playground</div>
         <div style={{ flex:1 }} />
         <div style={{ display:'flex', gap:0, background:'#0d1117', border:'1px solid #30363d', borderRadius:6, overflow:'hidden' }}>
           {[['postgres','PostgreSQL'], ['mysql','MySQL']].map(([k,label]) => (
@@ -88,14 +91,20 @@ ORDER BY e.salary DESC;`;
           padding:'6px 12px', background:'transparent', border:'1px solid #30363d',
           borderRadius:6, color:'#8b949e', fontSize:12, cursor:'pointer', fontFamily:"'DM Sans',sans-serif",
         }}>Reset DB</button>
+        <button onClick={() => setRefOpen(r => !r)} aria-label="Toggle SQL Quick Reference panel" style={{
+          padding:'6px 12px', background: refOpen ? '#388bfd18' : 'transparent',
+          border:`1px solid ${refOpen ? '#388bfd50' : '#30363d'}`, borderRadius:6,
+          color: refOpen ? '#388bfd' : '#8b949e', fontSize:12, cursor:'pointer',
+          fontFamily:"'DM Sans',sans-serif", fontWeight:600,
+        }}>📖 Reference</button>
       </div>
 
-      <div style={{ display:'flex', flex:1, overflow:'hidden' }}>
+      <div className="sqlab-split" style={{ display:'flex', flex:1, overflow:'hidden' }}>
 
         {/* ── Left: schema explorer ── */}
         <div style={{ width:sideW, minWidth:sideW, background:'#0d1117', borderRight:'1px solid #21262d',
                       display:'flex', flexDirection:'column', overflow:'hidden', flexShrink:0 }}>
-          <div style={{ padding:'10px 10px 6px', color:'#484f58', fontSize:10, fontWeight:700,
+          <div style={{ padding:'10px 10px 6px', color:'#7d8590', fontSize:10, fontWeight:700,
                          textTransform:'uppercase', letterSpacing:.6 }}>Tables</div>
           <div style={{ display:'flex', flexDirection:'column', gap:1, padding:'0 6px' }}>
             {tables.map(t => (
@@ -108,7 +117,7 @@ ORDER BY e.salary DESC;`;
                 textAlign:'left', width:'100%',
               }}>
                 <span>{t}</span>
-                <span style={{ color:'#484f58', fontSize:10.5 }}>{DB_SCHEMA[t].cols.length}</span>
+                <span style={{ color:'#7d8590', fontSize:10.5 }}>{DB_SCHEMA[t].cols.length}</span>
               </button>
             ))}
           </div>
@@ -121,7 +130,7 @@ ORDER BY e.salary DESC;`;
               <button key={tab} onClick={() => setSchemaTab(tab)} style={{
                 flex:1, padding:'5px 0', borderRadius:5, border:'none', cursor:'pointer',
                 background: schemaTab === tab ? '#21262d' : 'transparent',
-                color: schemaTab === tab ? '#e6edf3' : '#484f58',
+                color: schemaTab === tab ? '#e6edf3' : '#7d8590',
                 fontSize:10.5, fontWeight:600, textTransform:'uppercase', letterSpacing:.4,
                 fontFamily:"'DM Sans',sans-serif",
               }}>{tab}</button>
@@ -139,7 +148,7 @@ ORDER BY e.salary DESC;`;
                   {!col.pk && !col.fk && <span style={{ width:17 }} />}
                   <span style={{ color:'#c9d1d9', fontSize:12 }}>{col.name}</span>
                 </div>
-                <span style={{ color:'#484f58', fontSize:10.5, paddingLeft:22 }}>{col.type}</span>
+                <span style={{ color:'#7d8590', fontSize:10.5, paddingLeft:22 }}>{col.type}</span>
               </div>
             ))}
             {schemaTab === 'preview' && schema && (
@@ -148,7 +157,7 @@ ORDER BY e.salary DESC;`;
                   <thead>
                     <tr>
                       {schema.cols.slice(0,3).map(c => (
-                        <th key={c.name} style={{ padding:'4px 6px', color:'#484f58', textAlign:'left',
+                        <th key={c.name} style={{ padding:'4px 6px', color:'#7d8590', textAlign:'left',
                                                     borderBottom:'1px solid #21262d', whiteSpace:'nowrap', fontSize:10 }}>{c.name}</th>
                       ))}
                     </tr>
@@ -160,7 +169,7 @@ ORDER BY e.salary DESC;`;
                           <td key={c.name} style={{ padding:'4px 6px', color:'#8b949e',
                                                      borderBottom:'1px solid #21262d18', whiteSpace:'nowrap',
                                                      maxWidth:80, overflow:'hidden', textOverflow:'ellipsis' }}>
-                            {row[c.name] === null ? <em style={{color:'#484f58'}}>NULL</em> : String(row[c.name]).slice(0,12)}
+                            {row[c.name] === null ? <em style={{color:'#7d8590'}}>NULL</em> : String(row[c.name]).slice(0,12)}
                           </td>
                         ))}
                       </tr>
@@ -173,6 +182,7 @@ ORDER BY e.salary DESC;`;
         </div>
 
         {/* ── Center + Right: editor + results ── */}
+        <div style={{ flex:1, display:'flex', overflow:'hidden', minWidth:0 }}>
         <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden', minWidth:0 }}>
 
           {/* Editor */}
@@ -185,13 +195,13 @@ ORDER BY e.salary DESC;`;
             <div style={{ padding:'8px 14px', background:'#080c12', borderTop:'1px solid #21262d',
                            display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
               <div style={{ display:'flex', align:'center', gap:14 }}>
-                <span style={{ color:'#484f58', fontSize:11.5, fontFamily:"'JetBrains Mono',monospace" }}>
+                <span style={{ color:'#7d8590', fontSize:11.5, fontFamily:"'JetBrains Mono',monospace" }}>
                   Ctrl+Enter to run
                 </span>
                 {/* Query history */}
                 <div style={{ position:'relative' }}>
                   <button onClick={() => setHistOpen(h => !h)} style={{
-                    background:'none', border:'none', color:'#484f58', fontSize:12, cursor:'pointer',
+                    background:'none', border:'none', color:'#7d8590', fontSize:12, cursor:'pointer',
                     fontFamily:"'DM Sans',sans-serif", display:'flex', alignItems:'center', gap:4,
                   }}>
                     History ({history.length})
@@ -202,7 +212,7 @@ ORDER BY e.salary DESC;`;
                                    border:'1px solid #30363d', borderRadius:8, overflow:'hidden', zIndex:20,
                                    boxShadow:'0 8px 24px #00000060', marginBottom:4 }}>
                       {history.map((h, i) => (
-                        <button key={i} onClick={() => { setCode(h.code.endsWith('…') ? h.code.slice(0,-1) : h.code); setHistOpen(false); }} style={{
+                        <button key={i} onClick={() => { setCode(h.code); setHistOpen(false); }} style={{
                           display:'flex', justifyContent:'space-between', alignItems:'center',
                           width:'100%', padding:'9px 12px', background:'none', border:'none',
                           borderBottom: i < history.length-1 ? '1px solid #21262d' : 'none',
@@ -212,25 +222,29 @@ ORDER BY e.salary DESC;`;
                         onMouseEnter={e => e.currentTarget.style.background='#1c2431'}
                         onMouseLeave={e => e.currentTarget.style.background='none'}
                         >
-                          <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1 }}>{h.code}</span>
-                          <span style={{ color:'#484f58', fontSize:10.5, marginLeft:8, flexShrink:0 }}>{h.ts}</span>
+                          <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1 }}>{h.display}</span>
+                          <span style={{ color:'#7d8590', fontSize:10.5, marginLeft:8, flexShrink:0 }}>{h.ts}</span>
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
               </div>
-              <button onClick={() => explainQuery(false)} disabled={planLoading} style={{
+              <button onClick={() => explainQuery(false)} disabled={planLoading || status === 'running'} style={{
                 display:'flex', alignItems:'center', gap:5, padding:'7px 12px',
                 background:'transparent', border:'1px solid #30363d', borderRadius:6,
-                color:'#8b949e', fontSize:12, cursor:'pointer', fontFamily:"'DM Sans',sans-serif",
+                color: (planLoading || status === 'running') ? '#7d8590' : '#8b949e',
+                fontSize:12, cursor: (planLoading || status === 'running') ? 'default' : 'pointer',
+                fontFamily:"'DM Sans',sans-serif",
               }} aria-label="Show the query plan (EXPLAIN)" title="Show query plan (EXPLAIN)">
                 {planLoading ? '…' : 'Explain'}
               </button>
-              <button onClick={() => explainQuery(true)} disabled={planLoading} style={{
+              <button onClick={() => explainQuery(true)} disabled={planLoading || status === 'running'} style={{
                 display:'flex', alignItems:'center', gap:5, padding:'7px 12px',
                 background:'transparent', border:'1px solid #30363d', borderRadius:6,
-                color:'#8b949e', fontSize:12, cursor:'pointer', fontFamily:"'DM Sans',sans-serif",
+                color: (planLoading || status === 'running') ? '#7d8590' : '#8b949e',
+                fontSize:12, cursor: (planLoading || status === 'running') ? 'default' : 'pointer',
+                fontFamily:"'DM Sans',sans-serif",
               }} aria-label="Run EXPLAIN ANALYZE — actually executes the query" title="EXPLAIN ANALYZE — actually executes the query">
                 Analyze
               </button>
@@ -249,7 +263,7 @@ ORDER BY e.salary DESC;`;
           <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden', minHeight:0 }}>
             <div role="status" aria-live="polite" style={{ height:36, background:'#0d1117', borderBottom:'1px solid #21262d',
                            display:'flex', alignItems:'center', padding:'0 14px', gap:8, flexShrink:0 }}>
-              <span style={{ color:'#484f58', fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.5, fontFamily:"'DM Sans',sans-serif" }}>
+              <span style={{ color:'#7d8590', fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.5, fontFamily:"'DM Sans',sans-serif" }}>
                 Results
               </span>
               {result && result.success && (
@@ -265,7 +279,7 @@ ORDER BY e.salary DESC;`;
             </div>
             <div style={{ flex:1, overflow:'auto', background:'#080c12' }}>
               {!result && !plan && (
-                <div style={{ padding:'32px 20px', color:'#484f58', fontSize:13, fontFamily:"'DM Sans',sans-serif", lineHeight:1.8 }}>
+                <div style={{ padding:'32px 20px', color:'#7d8590', fontSize:13, fontFamily:"'DM Sans',sans-serif", lineHeight:1.8 }}>
                   Run a query to see results here.<br/>
                   <span style={{fontSize:12}}>Available: <span style={{fontFamily:"'JetBrains Mono',monospace",color:'#8b949e'}}>employees, departments, users, products, orders</span></span>
                 </div>
@@ -304,6 +318,88 @@ ORDER BY e.salary DESC;`;
               )}
             </div>
           </div>
+        </div>
+
+        {/* ── SQL Quick Reference ── */}
+        {refOpen && (
+          <div style={{ width:264, minWidth:264, background:'#0d1117', borderLeft:'1px solid #21262d',
+                         overflow:'auto', fontFamily:"'DM Sans',sans-serif", flexShrink:0 }}>
+            <div style={{ padding:'10px 14px 8px', color:'#8b949e', fontSize:10, fontWeight:700,
+                           textTransform:'uppercase', letterSpacing:.6, borderBottom:'1px solid #21262d',
+                           display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+              <span>SQL Quick Reference</span>
+              <button onClick={() => setRefOpen(false)} style={{ background:'none', border:'none',
+                color:'#7d8590', cursor:'pointer', fontSize:14, padding:'0 2px', lineHeight:1 }}>✕</button>
+            </div>
+            {[
+              { label: 'SELECT', items: [
+                'SELECT col1, col2 FROM tbl',
+                'SELECT DISTINCT col FROM tbl',
+                'SELECT * FROM tbl WHERE cond',
+                'SELECT col AS alias FROM tbl',
+              ]},
+              { label: 'JOINS', items: [
+                'INNER JOIN t2 ON t1.id = t2.fk',
+                'LEFT JOIN t2 ON t1.id = t2.fk',
+                'SELF: FROM t a JOIN t b ON a.mgr=b.id',
+              ]},
+              { label: 'AGGREGATE', items: [
+                'COUNT(*), COUNT(DISTINCT col)',
+                'SUM(col), AVG(col), MAX, MIN',
+                'GROUP BY col HAVING cond',
+                'FILTER (WHERE cond) after agg',
+              ]},
+              { label: 'WINDOW', items: [
+                'RANK() OVER (PARTITION BY c ORDER BY s DESC)',
+                'ROW_NUMBER() OVER (PARTITION BY c ORDER BY d)',
+                'LAG(col) OVER (ORDER BY col)',
+                'SUM(col) OVER (ORDER BY col)',
+                'SUM(col) OVER ()  -- grand total',
+                'AVG(sal) OVER (ORDER BY sal ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)',
+                'NTILE(4) OVER (ORDER BY col)',
+                'PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY col)',
+              ]},
+              { label: 'CTE', items: [
+                'WITH cte AS (SELECT ...) SELECT * FROM cte',
+                'WITH RECURSIVE r AS (anchor UNION ALL step)',
+                'WITH a AS (...), b AS (...) SELECT ...',
+              ]},
+              { label: 'SUBQUERY', items: [
+                'WHERE col > (SELECT AVG(col) FROM t)',
+                'WHERE EXISTS (SELECT 1 FROM t WHERE cond)',
+                'WHERE col IN (SELECT col FROM t)',
+              ]},
+              { label: 'DATE', items: [
+                "DATE_TRUNC('month', created_at)",
+                "EXTRACT(YEAR FROM date_col)",
+                "date_col + INTERVAL '30 days'",
+                "AGE(now(), hire_date)",
+              ]},
+              { label: 'STRING', items: [
+                'UPPER(col), LOWER(col)',
+                "col LIKE '%pattern%'",
+                'LENGTH(col), TRIM(col)',
+                "a || ' ' || b  -- concat",
+              ]},
+              { label: 'CONDITIONAL', items: [
+                'CASE WHEN c THEN v ELSE d END',
+                'COALESCE(col, default_val)',
+                'NULLIF(col, 0)',
+              ]},
+            ].map(section => (
+              <div key={section.label} style={{ borderBottom:'1px solid #21262d20', padding:'8px 14px' }}>
+                <div style={{ color:'#8b949e', fontSize:10, fontWeight:700, letterSpacing:.5,
+                               textTransform:'uppercase', marginBottom:5 }}>{section.label}</div>
+                {section.items.map((item, i) => (
+                  <div key={i} style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:10.5,
+                                         color:'#7d8590', lineHeight:1.7 }}>
+                    {item}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
         </div>
       </div>
 

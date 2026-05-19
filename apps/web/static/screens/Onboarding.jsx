@@ -5,12 +5,13 @@ const { useState } = React;
 function Onboarding({ onComplete }) {
   const [step, setStep]       = useState(0);
   const [name, setName]       = useState('');
+  const [track, setTrack]     = useState(null);
   const [miniCode, setMiniCode] = useState('SELECT ');
   const [miniResult, setMiniResult] = useState(null);
   const [miniWon, setMiniWon]   = useState(false);
 
   const runMini = async () => {
-    if (!window.sqlEngine) { onComplete(name); return; }
+    if (!window.sqlEngine) { onComplete(name, track); return; }
     const res = await window.sqlEngine.execute(miniCode);
     setMiniResult(res);
     if (res.success && res.rows.length === 7) setMiniWon(true);
@@ -34,7 +35,7 @@ function Onboarding({ onComplete }) {
 
   const primaryBtn = (disabled) => ({
     padding:'11px 26px', background: disabled ? '#21262d' : '#388bfd',
-    color: disabled ? '#484f58' : '#fff', border:'none', borderRadius:8,
+    color: disabled ? '#7d8590' : '#fff', border:'none', borderRadius:8,
     fontFamily:"'DM Sans',sans-serif", fontWeight:600, fontSize:15,
     cursor: disabled ? 'default' : 'pointer', transition:'background .15s',
   });
@@ -92,15 +93,15 @@ function Onboarding({ onComplete }) {
           const secLessons = countByType(secTrack, 'theory');
           const secLabs    = countByType(secTrack, 'injection');
           return [
-            { accent:'#388bfd', label:'SQL Fundamentals', icon:'📊',
+            { id:'sql', accent:'#388bfd', label:'SQL Fundamentals', icon:'📊',
               desc:'SELECT, WHERE, JOIN, GROUP BY, subqueries — the full toolkit',
               tag: `${sqlTotal} lessons · Beginner → Advanced` },
-            { accent:'#f97316', label:'SQL Security & Injection', icon:'⚡',
+            { id:'sec', accent:'#f97316', label:'SQL Security & Injection', icon:'⚡',
               desc:'SQL injection attacks, CTF-style labs, and how to defend your code',
               tag: `${secLessons} lessons + ${secLabs} CTF labs · Security focus` },
           ];
-        })().map(({ accent, label, icon, desc, tag }) => (
-          <button key={label} onClick={() => setStep(2)} style={{
+        })().map(({ id, accent, label, icon, desc, tag }) => (
+          <button key={label} onClick={() => { setTrack(id); setStep(2); }} style={{
             display:'flex', alignItems:'flex-start', gap:14, padding:'16px 18px',
             background:'#161b22', border:'1px solid #30363d', borderRadius:10,
             cursor:'pointer', textAlign:'left', transition:'all .15s',
@@ -121,7 +122,7 @@ function Onboarding({ onComplete }) {
         ))}
       </div>
       <button onClick={() => setStep(2)} style={{
-        ...primaryBtn(false), background:'transparent', color:'#484f58',
+        ...primaryBtn(false), background:'transparent', color:'#7d8590',
         border:'none', padding:'6px 0', fontSize:13,
       }}>I'll explore on my own →</button>
     </div>,
@@ -182,7 +183,7 @@ function Onboarding({ onComplete }) {
             ▶ Run Query
           </button>
         )}
-        <button onClick={() => onComplete(name)} style={{
+        <button onClick={() => onComplete(name, track)} style={{
           ...primaryBtn(false),
           padding:'9px 20px',
           background: miniWon ? '#388bfd' : '#21262d',
@@ -193,7 +194,7 @@ function Onboarding({ onComplete }) {
       </div>
 
       {!miniWon && (
-        <div style={{ marginTop:12, color:'#484f58', fontSize:12, fontFamily:"'DM Sans',sans-serif" }}>
+        <div style={{ marginTop:12, color:'#7d8590', fontSize:12, fontFamily:"'DM Sans',sans-serif" }}>
           Hint: <code style={{ background:'#161b22', padding:'1px 5px', borderRadius:3,
             fontFamily:"'JetBrains Mono',monospace", fontSize:11.5, color:'#8b949e' }}>
             SELECT * FROM employees;</code>

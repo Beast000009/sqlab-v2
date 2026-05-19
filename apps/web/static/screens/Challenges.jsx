@@ -64,7 +64,7 @@ function Challenges({ onOpen, completed }) {
                        fontFamily:"'DM Sans',sans-serif", fontSize:13.5, outline:'none',
                        boxSizing:'border-box' }}
             />
-            <div style={{ position:'absolute', left:11, top:'50%', transform:'translateY(-50%)', color:'#484f58' }}>
+            <div style={{ position:'absolute', left:11, top:'50%', transform:'translateY(-50%)', color:'#7d8590' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </div>
           </div>
@@ -91,7 +91,7 @@ function Challenges({ onOpen, completed }) {
               padding:'5px 12px', borderRadius:99, border:'1px solid',
               borderColor: topicFilter === t ? '#388bfd' : '#30363d',
               background: topicFilter === t ? '#388bfd18' : 'transparent',
-              color: topicFilter === t ? '#388bfd' : '#484f58',
+              color: topicFilter === t ? '#388bfd' : '#7d8590',
               fontSize:12, cursor:'pointer', fontFamily:"'DM Sans',sans-serif", fontWeight:500,
               textTransform: t === 'all' ? 'capitalize' : 'none',
             }}>{t === 'all' ? 'All Topics' : t}</button>
@@ -99,7 +99,7 @@ function Challenges({ onOpen, completed }) {
         </div>
 
         {/* Challenge count */}
-        <div style={{ color:'#484f58', fontSize:12.5, marginBottom:14 }}>
+        <div style={{ color:'#7d8590', fontSize:12.5, marginBottom:14 }}>
           {filtered.length} challenge{filtered.length !== 1 ? 's' : ''}
           {(diffFilter !== 'all' || topicFilter !== 'all' || search) ? ' matching filters' : ''}
         </div>
@@ -107,7 +107,7 @@ function Challenges({ onOpen, completed }) {
         {/* Challenge list */}
         <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
           {filtered.length === 0 ? (
-            <div style={{ padding:'48px 24px', textAlign:'center', color:'#484f58', fontSize:14 }}>
+            <div style={{ padding:'48px 24px', textAlign:'center', color:'#7d8590', fontSize:14 }}>
               No challenges match the current filters.
             </div>
           ) : filtered.map((ch, i) => {
@@ -126,7 +126,7 @@ function Challenges({ onOpen, completed }) {
                 {/* Number */}
                 <div style={{ width:34, height:34, borderRadius:8, background: done ? '#3fb95018' : '#21262d',
                                border:`1px solid ${done ? '#3fb95040' : '#30363d'}`,
-                               color: done ? '#3fb950' : '#484f58', fontWeight:700, fontSize:13,
+                               color: done ? '#3fb950' : '#7d8590', fontWeight:700, fontSize:13,
                                display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0,
                                fontFamily:"'DM Sans',sans-serif" }}>
                   {done ? <Icon.Check s={14} /> : i + 1}
@@ -137,7 +137,7 @@ function Challenges({ onOpen, completed }) {
                   <div style={{ color: done ? '#8b949e' : '#e6edf3', fontWeight:600, fontSize:14.5, marginBottom:4 }}>
                     {ch.title}
                   </div>
-                  <div style={{ color:'#484f58', fontSize:12.5, lineHeight:1.4, overflow:'hidden',
+                  <div style={{ color:'#7d8590', fontSize:12.5, lineHeight:1.4, overflow:'hidden',
                                  textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                     {ch.description}
                   </div>
@@ -147,7 +147,7 @@ function Challenges({ onOpen, completed }) {
                 <div style={{ display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
                   <TopicTag>{ch.topic}</TopicTag>
                   <DiffBadge level={ch.difficulty} />
-                  <span style={{ color:'#484f58', fontSize:12, minWidth:70, textAlign:'right' }}>
+                  <span style={{ color:'#7d8590', fontSize:12, minWidth:70, textAlign:'right' }}>
                     {ch.solvedBy.toLocaleString()} solved
                   </span>
                   <Icon.ChevronRight s={14} />

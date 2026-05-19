@@ -1,0 +1,62 @@
+id: ch-16
+title: Median & Average Salary by Department
+difficulty: hard
+topic: Aggregate Functions
+tables: [employees, departments]
+solvedBy: 489
+description: |
+  <p>For each department, compute both the <strong>median salary</strong> and the <strong>average salary</strong> (both rounded to the nearest integer).</p>
+  <p>Return <code>department</code>, <code>median_salary</code>, and <code>avg_salary</code>. Order by department name.</p>
+  <p class="ex-note">Postgres has a built-in ordered-set aggregate for medians: <code>PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary)</code>.</p>
+hint: "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY e.salary) — this is an ordered-set aggregate, not a window function."
+starterCode: |
+  SELECT
+    d.name AS department,
+    ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY e.salary)) AS median_salary,
+    ROUND(AVG(e.salary)) AS avg_salary
+  FROM employees e
+  JOIN departments d ON d.id = e.dept_id
+  GROUP BY
+  ORDER BY department;
+solution: |
+  SELECT
+    d.name AS department,
+    ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY e.salary)) AS median_salary,
+    ROUND(AVG(e.salary)) AS avg_salary
+  FROM employees e
+  JOIN departments d ON d.id = e.dept_id
+  GROUP BY d.name
+  ORDER BY department;
+successMsg: Median salary by department — ordered-set aggregates mastered!
+validate:
+  row_count: 3
+  required_columns: [department, median_salary, avg_salary]
+
+editorial: |
+  ## Approach
+  Use `PERCENTILE_CONT(0.5)` — an ordered-set aggregate — alongside the regular `AVG`.
+
+  ```sql
+  SELECT
+    d.name AS department,
+    ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY e.salary)) AS median_salary,
+    ROUND(AVG(e.salary)) AS avg_salary
+  FROM employees e
+  JOIN departments d ON d.id = e.dept_id
+  GROUP BY d.name
+  ORDER BY department;
+  ```
+
+  ## PERCENTILE_CONT vs PERCENTILE_DISC
+  - `PERCENTILE_CONT(0.5)` — **continuous** interpolation: for 2 values (72k, 78k) returns 75k (the midpoint).
+  - `PERCENTILE_DISC(0.5)` — **discrete**: returns the nearest actual value in the dataset.
+
+  For salary analysis, `PERCENTILE_CONT` is standard.
+
+  ## Why median matters
+  Average salary is skewed by outliers. If one person earns 10× the rest, `AVG` is misleading. `MEDIAN` is a more robust central tendency measure — essential for compensation benchmarking.
+
+  ## Other percentiles
+  - `PERCENTILE_CONT(0.25)` — Q1 (25th percentile)
+  - `PERCENTILE_CONT(0.75)` — Q3 (75th percentile)
+  - `PERCENTILE_CONT(0.9)` — 90th percentile (common in SLA analysis)

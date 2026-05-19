@@ -144,6 +144,14 @@ tracks:
         title: Numeric formatting
         lessons:
           - { id: l-18-1, title: "Round to thousand",        type: exercise, difficulty: easy,   exerciseId: ex-truncate-numeric }
+      - id: m19
+        title: Advanced Analytics Patterns
+        lessons:
+          - { id: l-19-1, title: "Moving window aggregates",       type: exercise, difficulty: hard, exerciseId: ex-moving-avg }
+          - { id: l-19-2, title: "Month-over-month growth (LAG)",  type: exercise, difficulty: hard, exerciseId: ex-mom-growth }
+          - { id: l-19-3, title: "Deduplication with ROW_NUMBER",  type: exercise, difficulty: hard, exerciseId: ex-dedupe-latest }
+          - { id: l-19-4, title: "Percentage of total (window)",   type: exercise, difficulty: hard, exerciseId: ex-partition-pct }
+          - { id: l-19-5, title: "Salary quartiles with NTILE",    type: exercise, difficulty: hard, exerciseId: ex-quartile }
   - id: sec
     title: SQL Security
     subtitle: Ethical hacking & injection defense

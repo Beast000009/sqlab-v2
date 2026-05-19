@@ -1,0 +1,63 @@
+id: ch-13
+title: 3-Row Moving Average Salary
+difficulty: hard
+topic: Window Functions
+tables: [employees]
+solvedBy: 743
+description: |
+  <p>Compute a <strong>3-row moving average</strong> of salary — each row's average covers itself and the 2 preceding rows when employees are ordered by salary ascending.</p>
+  <p>Return <code>name</code>, <code>salary</code>, and <code>moving_avg</code> (rounded to the nearest integer).</p>
+hint: "AVG(salary) OVER (ORDER BY salary ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)"
+starterCode: |
+  SELECT
+    name,
+    salary,
+    ROUND(AVG(salary) OVER (
+      ORDER BY salary
+
+    )) AS moving_avg
+  FROM employees
+  ORDER BY salary;
+solution: |
+  SELECT
+    name,
+    salary,
+    ROUND(AVG(salary) OVER (
+      ORDER BY salary
+      ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    )) AS moving_avg
+  FROM employees
+  ORDER BY salary;
+successMsg: Moving window aggregate mastered!
+validate:
+  row_count: 7
+  required_columns: [name, salary, moving_avg]
+
+editorial: |
+  ## Approach
+  Use a window frame clause to restrict the window to the current row and the 2 rows before it.
+
+  ```sql
+  SELECT
+    name,
+    salary,
+    ROUND(AVG(salary) OVER (
+      ORDER BY salary
+      ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    )) AS moving_avg
+  FROM employees
+  ORDER BY salary;
+  ```
+
+  ## Why
+  Without a frame clause, `OVER (ORDER BY salary)` defaults to `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` — a cumulative average, not a moving one.
+
+  `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` gives you a **fixed 3-row window** regardless of value ties.
+
+  ## Frame options
+  - `ROWS BETWEEN N PRECEDING AND CURRENT ROW` — physical N rows back
+  - `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING` — centered window
+  - `RANGE BETWEEN INTERVAL '7 days' PRECEDING AND CURRENT ROW` — date-range window
+
+  ## Real-world use
+  Moving averages smooth out noise in time-series data: stock prices, daily revenue, error rates.

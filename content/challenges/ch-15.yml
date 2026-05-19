@@ -1,0 +1,67 @@
+id: ch-15
+title: Category Revenue Share
+difficulty: hard
+topic: Window Functions
+tables: [orders, products]
+solvedBy: 612
+description: |
+  <p>For each product category, calculate total <code>revenue</code> (sum of order totals, rounded to 2 decimal places) and <code>pct_of_total</code> — that category's share of <em>all</em> order revenue, rounded to 1 decimal place.</p>
+  <p>Order by revenue descending.</p>
+  <p class="ex-note">Tip: use a window function with no <code>PARTITION BY</code> to access the grand total inside a <code>GROUP BY</code> query.</p>
+hint: "ROUND(SUM(o.total) * 100.0 / SUM(SUM(o.total)) OVER (), 1) AS pct_of_total"
+starterCode: |
+  SELECT
+    p.category,
+    ROUND(SUM(o.total)::NUMERIC, 2) AS revenue,
+    ROUND(
+      SUM(o.total) * 100.0 /   AS pct_of_total
+    )
+  FROM orders o
+  JOIN products p ON p.id = o.product_id
+  GROUP BY p.category
+  ORDER BY revenue DESC;
+solution: |
+  SELECT
+    p.category,
+    ROUND(SUM(o.total)::NUMERIC, 2) AS revenue,
+    ROUND(
+      (SUM(o.total) * 100.0 / SUM(SUM(o.total)) OVER ())::NUMERIC,
+      1
+    ) AS pct_of_total
+  FROM orders o
+  JOIN products p ON p.id = o.product_id
+  GROUP BY p.category
+  ORDER BY revenue DESC;
+successMsg: Revenue share calculated — percentage of total mastered!
+validate:
+  row_count: 3
+  required_columns: [category, revenue, pct_of_total]
+
+editorial: |
+  ## Approach
+  Aggregate by category, then use a window function with no `PARTITION BY` to divide by the grand total.
+
+  ```sql
+  SELECT
+    p.category,
+    ROUND(SUM(o.total)::NUMERIC, 2) AS revenue,
+    ROUND(
+      (SUM(o.total) * 100.0 / SUM(SUM(o.total)) OVER ())::NUMERIC,
+      1
+    ) AS pct_of_total
+  FROM orders o
+  JOIN products p ON p.id = o.product_id
+  GROUP BY p.category
+  ORDER BY revenue DESC;
+  ```
+
+  ## The key pattern: SUM(SUM(col)) OVER ()
+  This looks strange but is valid SQL. The inner `SUM(o.total)` is the group aggregate. The outer `SUM(...) OVER ()` is a window function applied to the already-grouped rows with no partition — it sums all group totals, giving the grand total.
+
+  An `OVER ()` with nothing inside means: "the window is the entire result set." No `PARTITION BY`, no `ORDER BY`.
+
+  ## Why not a subquery?
+  You could use `(SELECT SUM(total) FROM orders)` in the denominator — that works too. The window function approach is cleaner and avoids a separate table scan.
+
+  ## Precision gotcha
+  Cast to `::NUMERIC` before `ROUND()` — integer division in SQL truncates. `1 / 3 = 0`, but `1::NUMERIC / 3 = 0.333...`

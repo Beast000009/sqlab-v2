@@ -1,0 +1,51 @@
+id: ch-12
+title: Monthly Revenue Trend
+difficulty: medium
+topic: Date Functions
+tables: [orders]
+solvedBy: 1876
+description: |
+  <p>Break down order revenue by month. Return <code>month</code> (truncated to month boundary), <code>order_count</code>, and <code>revenue</code> (rounded to 2 decimal places).</p>
+  <p>Order the results chronologically.</p>
+hint: "Use DATE_TRUNC('month', created_at) to group by month, then SUM(total) for revenue."
+starterCode: |
+  SELECT
+    DATE_TRUNC('month', created_at) AS month,
+
+  FROM orders
+  GROUP BY 1
+  ORDER BY 1;
+solution: |
+  SELECT
+    DATE_TRUNC('month', created_at)::DATE AS month,
+    COUNT(*) AS order_count,
+    ROUND(SUM(total)::NUMERIC, 2) AS revenue
+  FROM orders
+  GROUP BY 1
+  ORDER BY 1;
+successMsg: Monthly revenue breakdown complete!
+validate:
+  row_count: 3
+  required_columns: [month, order_count, revenue]
+
+editorial: |
+  ## Approach
+  Use `DATE_TRUNC` to snap each timestamp to the start of its month, then aggregate.
+
+  ```sql
+  SELECT
+    DATE_TRUNC('month', created_at)::DATE AS month,
+    COUNT(*) AS order_count,
+    ROUND(SUM(total)::NUMERIC, 2) AS revenue
+  FROM orders
+  GROUP BY 1
+  ORDER BY 1;
+  ```
+
+  ## Why
+  `DATE_TRUNC('month', ts)` returns `2024-01-01 00:00:00` for any date in January 2024 — every row in that month gets the same key, so `GROUP BY` collapses them correctly.
+
+  Cast to `::DATE` to strip the time component from the output.
+
+  ## Pattern
+  This is the standard **time-series bucketing** pattern: truncate → group → aggregate. Works for any granularity: `'day'`, `'week'`, `'quarter'`, `'year'`.

@@ -66,6 +66,18 @@ export interface ContentBundle {
   lessons: Map<string, Lesson>;
 }
 
+// Problem ids become SQL schema names (tpl_<id>, run_<id>_...) and are
+// string-interpolated into DDL. Content is added by dropping YAML files, so
+// treat the id as untrusted input and enforce a strict identifier shape.
+export const SAFE_ID = /^[a-z0-9][a-z0-9_-]{0,62}$/;
+export function assertSafeId(id: string, dir: string): void {
+  if (!SAFE_ID.test(id)) {
+    throw new Error(
+      `Invalid problem id "${id}" (from ${dir}): must match ${SAFE_ID.source}`,
+    );
+  }
+}
+
 async function readFileSafe(p: string): Promise<string> {
   try {
     return await fs.readFile(p, 'utf-8');
@@ -108,6 +120,7 @@ async function loadProblem(dir: string, difficulty: Difficulty): Promise<Problem
 
   const slug = slugFromDir(dir);
   const id = fm.data.id ?? slug;
+  assertSafeId(id, dir);
   return {
     id,
     slug,

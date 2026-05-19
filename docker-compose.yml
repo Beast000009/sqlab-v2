@@ -18,12 +18,13 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4000
+      HOST: 0.0.0.0
       DATABASE_URL: postgres://sqlab:sqlab@sandbox-pg:5432/sqlab
       MYSQL_URL: mysql://sqlab:sqlab@sandbox-mysql:3306/sqlab
       CONTENT_DIR: /content
       DATA_DIR: /data
     ports:
-      - "${API_PORT:-4000}:4000"
+      - "127.0.0.1:${API_PORT:-4000}:4000"
     volumes:
       - ./content:/content:ro
       - sqlab-data:/data
